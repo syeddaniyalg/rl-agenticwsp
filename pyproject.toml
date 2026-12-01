@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rl-agenticwsp"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "huggingface_hub",
+    "pandas",
+    "pyarrow",
+    "pyyaml",
+    "requests",
+    "tqdm",
+]
+
+[tool.setuptools.packages.find]
+include = ["common*", "data*", "models*"]

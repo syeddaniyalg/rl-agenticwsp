@@ -1,0 +1,5 @@
+root: artifacts/data
+sources:
+  - clinc150
+  - ag_news
+  - trec

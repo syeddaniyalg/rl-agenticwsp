@@ -1,0 +1,36 @@
+data_root: artifacts/data
+output_root: artifacts/tasks
+shots: 2
+held_out: 10
+code_length: 3
+splits:
+  clinc150:
+    meta_train: 6
+    meta_test: 2
+    test: 2
+meta_train:
+  name: clinc150_meta_train
+  source: clinc150
+  split: meta_train
+  k_set: [3, 4, 5, 6]
+task_sets:
+  - name: clinc150_meta_test
+    source: clinc150
+    split: meta_test
+    k_set: [3, 4, 5, 6]
+    size: 20
+  - name: clinc150_test
+    source: clinc150
+    split: test
+    k_set: [3, 4, 5, 6]
+    size: 50
+  - name: ag_news_test
+    source: ag_news
+    split: test
+    k_set: [4]
+    size: 50
+  - name: trec_test
+    source: trec
+    split: test
+    k_set: [6]
+    size: 50
