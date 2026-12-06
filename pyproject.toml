@@ -16,4 +16,4 @@ dependencies = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["common*", "data*", "models*"]
+include = ["common*", "data*", "models*", "kernel*", "editor*", "agent*", "demos*", "training*"]

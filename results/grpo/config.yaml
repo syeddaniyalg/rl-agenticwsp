@@ -1,0 +1,14 @@
+agent_config: configs/agent.yaml
+tasks_config: configs/tasks.yaml
+reference_adapter: artifacts/warmup/adapter
+run_dir: artifacts/runs/grpo
+steps: 60
+checkpoint_every: 5
+group_size: 8
+tasks_per_step: 2
+learning_rate: 1.0e-5
+max_grad_norm: 1.0
+beta: 0.04
+clip: 0.2
+epsilon: 1.0e-6
+reward_clip: 1.15

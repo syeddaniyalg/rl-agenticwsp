@@ -1,0 +1,15 @@
+agent_config: configs/agent.yaml
+tasks_config: configs/tasks.yaml
+task_stream: clinc150_warmup
+demos: artifacts/warmup/demos_layers14to21.jsonl
+layers: [14, 15, 16, 17, 18, 19, 20, 21]
+factors: [0.25, 0.5, 1.0, 2.0, 4.0]
+min_reward: 0.2
+demos_per_task: 2
+validation_fraction: 0.1
+learning_rate: 1.0e-4
+warmup_fraction: 0.05
+accumulation: 4
+epochs: 1
+max_grad_norm: 1.0
+adapter: artifacts/warmup/adapter

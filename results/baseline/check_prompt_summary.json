@@ -1,0 +1,19 @@
+{
+  "groups": 1,
+  "episodes": 8,
+  "valid_edit_rate": 0.0,
+  "failures": {
+    "no_edit": 8
+  },
+  "rewards_of_valid_edits": {},
+  "mean_accuracy_change_of_valid_edits": null,
+  "groups_with_equal_rewards": 1,
+  "groups_with_at_least_one_valid_edit": 0,
+  "end_reasons": {
+    "max_steps": 5,
+    "token_cap": 3
+  },
+  "mean_steps": 11.25,
+  "mean_sampled_tokens": 3440.25,
+  "mean_group_seconds": 1351.678988300002
+}

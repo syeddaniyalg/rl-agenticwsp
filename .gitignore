@@ -2,3 +2,7 @@
 __pycache__/
 *.egg-info/
 artifacts/
+/apply.py
+/edit.py
+/examples.txt
+/testing.txt
