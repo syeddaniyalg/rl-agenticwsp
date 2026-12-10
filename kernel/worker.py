@@ -1,7 +1,6 @@
 import ast
 import builtins
 import io
-import math
 import traceback
 from contextlib import redirect_stderr, redirect_stdout
 
@@ -9,6 +8,7 @@ import torch
 
 from kernel.api import KernelError, build_api
 from kernel.protocol import send_safe
+from kernel.restrictions import check_code, install_audit_hook, restricted_namespace
 
 CELL_NAME = "<cell>"
 SMALL_TENSOR = 16
@@ -35,6 +35,7 @@ def main(conn, settings: dict) -> None:
     torch.set_printoptions(precision=4, threshold=64, edgeitems=3, linewidth=120)
     refuse_autograd()
     namespace = build_namespace(conn)
+    install_audit_hook()
     send_safe(conn, ["ready"])
     while True:
         message = conn.recv()
@@ -62,7 +63,7 @@ def build_namespace(conn) -> dict:
             raise KernelError(value)
         return value
 
-    return {"__name__": "__kernel__", "torch": torch, "math": math, "print": summary_print, **build_api(call)}
+    return {"__name__": "__kernel__", **restricted_namespace(), "print": summary_print, **build_api(call)}
 
 
 def run_cell(code: str, namespace: dict, limit: int) -> dict:
@@ -78,6 +79,7 @@ def run_cell(code: str, namespace: dict, limit: int) -> dict:
 
 def execute(code: str, namespace: dict) -> None:
     tree = ast.parse(code, filename=CELL_NAME, mode="exec")
+    check_code(tree)
     last = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
     exec(compile(tree, CELL_NAME, "exec"), namespace)
     if last is not None:

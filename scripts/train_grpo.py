@@ -20,9 +20,10 @@ from common.config import load_config
 from common.seed import SEED
 from data.loading import load_builder
 from data.tasks import task_stream
-from editor.model import Editor, load_editor, load_reference, save_adapter, trainable_parameters
+from editor.model import Editor, load_editor, load_reference, trainable_parameters
 from kernel.client import start_local_kernel
 from models.spec import load_specs
+from training.checkpoint import load_checkpoint, save_checkpoint
 from training.grpo import GrpoSettings, advantages, group_rewards, trajectory_loss
 
 SCORE_KEYS = ("valid", "failure", "reward", "accuracy", "support_accuracy", "edit")
@@ -107,24 +108,6 @@ def train_step(step: int, editor: Editor, runner: EpisodeRunner, optimizer, task
     }
 
 
-def save_checkpoint(editor: Editor, optimizer, step: int, last: Path) -> None:
-    staging = last.with_name(last.name + ".tmp")
-    shutil.rmtree(staging, ignore_errors=True)
-    save_adapter(editor, staging / "adapter")
-    torch.save({"step": step, "optimizer": optimizer.state_dict(), "cpu_rng": torch.get_rng_state(),
-                "cuda_rng": torch.cuda.get_rng_state_all()}, staging / "state.pt")
-    shutil.rmtree(last, ignore_errors=True)
-    staging.rename(last)
-
-
-def restore(optimizer, last: Path) -> int:
-    state = torch.load(last / "state.pt", weights_only=False)
-    optimizer.load_state_dict(state["optimizer"])
-    torch.set_rng_state(state["cpu_rng"])
-    torch.cuda.set_rng_state_all(state["cuda_rng"])
-    return state["step"]
-
-
 def postfix(metrics: dict) -> dict:
     shown = {"reward": metrics["reward"], "valid": metrics["valid_rate"], "d_acc": metrics["accuracy_change"], "kl": metrics["kl"]}
     return {key: "n/a" if value is None else f"{value:.3f}" for key, value in shown.items()} | {"step_s": f"{metrics['seconds']:.0f}"}
@@ -137,7 +120,7 @@ def main() -> None:
     settings = grpo_settings(config)
     run_dir = Path(config["run_dir"])
     last = run_dir / "checkpoints" / "last"
-    resume = (last / "state.pt").exists()
+    state = load_checkpoint(last)
     (run_dir / "logs").mkdir(parents=True, exist_ok=True)
     shutil.copy(args.config, run_dir / "config.yaml")
     torch.manual_seed(SEED)
@@ -146,23 +129,31 @@ def main() -> None:
     spec = load_specs(models)[agent["editor"]]
     client = start_local_kernel(Path(agent["kernel_config"]), ["--dtype", args.kernel_dtype] if args.kernel_dtype else [])
     try:
-        adapter = last / "adapter" if resume else Path(config["reference_adapter"])
+        adapter = last / "adapter" if state else Path(config["reference_adapter"])
         editor = load_editor(spec.local_dir(Path(models["root"])), spec.settings, agent["device"], adapter)
         load_reference(editor, Path(config["reference_adapter"]))
         optimizer = torch.optim.AdamW(trainable_parameters(editor), lr=settings.learning_rate, weight_decay=0.0)
-        first = restore(optimizer, last) if resume else 0
-        print(f"{'resuming from' if resume else 'starting at'} step {first}")
+        if state:
+            optimizer.load_state_dict(state["optimizer"])
+        first = state["step"] if state else 0
+        print(f"{'resuming from' if state else 'starting at'} step {first}")
         runner = EpisodeRunner(editor, client, rollout_settings(agent))
         per_step = settings.tasks_per_step
         tasks = meta_train_tasks(config, first * per_step, (config["steps"] - first) * per_step)
-        with tqdm(range(first, config["steps"]), desc="grpo steps", initial=first, total=config["steps"]) as bar:
-            for step in bar:
-                batch = tasks[(step - first) * per_step:(step - first + 1) * per_step]
-                metrics = train_step(step, editor, runner, optimizer, batch, settings, run_dir / "logs" / "episodes.jsonl")
-                append_json(run_dir / "logs" / "train.jsonl", metrics)
-                bar.set_postfix(postfix(metrics))
-                if (step + 1) % config["checkpoint_every"] == 0 or step + 1 == config["steps"]:
-                    save_checkpoint(editor, optimizer, step + 1, last)
+        completed = first
+        try:
+            with tqdm(range(first, config["steps"]), desc="grpo steps", initial=first, total=config["steps"]) as bar:
+                for step in bar:
+                    batch = tasks[(step - first) * per_step:(step - first + 1) * per_step]
+                    metrics = train_step(step, editor, runner, optimizer, batch, settings, run_dir / "logs" / "episodes.jsonl")
+                    completed = step + 1
+                    append_json(run_dir / "logs" / "train.jsonl", metrics)
+                    bar.set_postfix(postfix(metrics))
+                    if completed % config["checkpoint_every"] == 0 or completed == config["steps"]:
+                        save_checkpoint(editor, {"step": completed, "optimizer": optimizer.state_dict()}, last)
+        except KeyboardInterrupt:
+            save_checkpoint(editor, {"step": completed, "optimizer": optimizer.state_dict()}, last)
+            tqdm.write(f"stopped; checkpoint saved at step {completed}. Run the same command to resume.")
     finally:
         client.shutdown()
 

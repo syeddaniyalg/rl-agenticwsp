@@ -1,8 +1,9 @@
 from kernel.targets.base import TargetAdapter
+from kernel.targets.gemma3 import Gemma3Adapter
 from kernel.targets.qwen3_5 import Qwen35Adapter
 
 ADAPTERS: dict[str, type[TargetAdapter]] = {
-    model_type: adapter for adapter in (Qwen35Adapter,) for model_type in adapter.model_types
+    model_type: adapter for adapter in (Qwen35Adapter, Gemma3Adapter) for model_type in adapter.model_types
 }
 
 

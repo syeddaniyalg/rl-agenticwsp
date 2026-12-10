@@ -1,6 +1,7 @@
 import math
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass
 from random import Random
 
@@ -76,27 +77,47 @@ def schedule(steps: int, warmup_fraction: float):
     return factor
 
 
-def train_sft(editor: Editor, train: list[Demo], settings: SftSettings, rng: Random) -> list[dict]:
+def train_sft(editor: Editor, train: list[Demo], settings: SftSettings, rng: Random, resume: dict | None = None,
+              save: Callable[[dict], None] | None = None, every: int = 0) -> list[dict]:
     parameters = trainable_parameters(editor)
     optimizer = torch.optim.AdamW(parameters, lr=settings.learning_rate, weight_decay=0.0)
     order = [demo for _ in range(settings.epochs) for demo in rng.sample(train, len(train))]
     steps = math.ceil(len(order) / settings.accumulation)
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, schedule(steps, settings.warmup_fraction))
-    history, window, tokens, start = [], [], 0, time.perf_counter()
-    with tqdm(order, desc="sft") as bar:
-        for index, demo in enumerate(bar, start=1):
-            loss = demo_loss(editor, demo)
-            (loss / settings.accumulation).backward()
-            window.append(loss.item())
-            tokens += len(demo.ids)
-            if index % settings.accumulation == 0 or index == len(order):
-                norm = float(torch.nn.utils.clip_grad_norm_(parameters, settings.max_grad_norm))
-                optimizer.step()
-                scheduler.step()
-                optimizer.zero_grad(set_to_none=True)
-                history.append({"step": len(history) + 1, "loss": sum(window) / len(window), "grad_norm": norm,
-                                "learning_rate": scheduler.get_last_lr()[0]})
-                window = []
-                bar.set_postfix(loss=f"{history[-1]['loss']:.4f}", lr=f"{history[-1]['learning_rate']:.2e}",
-                                grad=f"{norm:.2f}", tok_s=f"{tokens / (time.perf_counter() - start):.0f}")
+    history = []
+    if resume:
+        optimizer.load_state_dict(resume["optimizer"])
+        scheduler.load_state_dict(resume["scheduler"])
+        history = resume["history"]
+
+    def state() -> dict:
+        return {"optimizer": optimizer.state_dict(), "scheduler": scheduler.state_dict(), "history": history}
+
+    done = min(len(history) * settings.accumulation, len(order))
+    window, tokens, start = [], 0, time.perf_counter()
+    try:
+        with tqdm(order[done:], desc="sft", initial=done, total=len(order)) as bar:
+            for index, demo in enumerate(bar, start=done + 1):
+                loss = demo_loss(editor, demo)
+                (loss / settings.accumulation).backward()
+                window.append(loss.item())
+                tokens += len(demo.ids)
+                if index % settings.accumulation == 0 or index == len(order):
+                    norm = float(torch.nn.utils.clip_grad_norm_(parameters, settings.max_grad_norm))
+                    optimizer.step()
+                    scheduler.step()
+                    optimizer.zero_grad(set_to_none=True)
+                    history.append({"step": len(history) + 1, "loss": sum(window) / len(window), "grad_norm": norm,
+                                    "learning_rate": scheduler.get_last_lr()[0]})
+                    window = []
+                    bar.set_postfix(loss=f"{history[-1]['loss']:.4f}", lr=f"{history[-1]['learning_rate']:.2e}",
+                                    grad=f"{norm:.2f}", tok_s=f"{tokens / (time.perf_counter() - start):.0f}")
+                    if save and every and len(history) % every == 0:
+                        save(state())
+    except KeyboardInterrupt:
+        if save:
+            save(state())
+        raise
+    if save:
+        save(state())
     return history

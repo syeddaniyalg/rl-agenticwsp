@@ -14,6 +14,17 @@ The kernel holds the target model θ, runs the editor's code cells, applies edit
 - Messages from a sandbox are decoded as JSON plus raw tensor bytes, never with pickle, so a cell cannot run code in the server.
 - The editor's code never reaches θ, the reward computation, or the held-out data. Held-out data reaches the server only when `score` is called after the episode.
 - Autograd is refused inside cells. A cell that runs longer than `cell_timeout` is stopped by restarting its sandbox; the edits are kept.
+- Cells can only compute with tensors and call the API below. `restrictions.py` enforces this in three layers (see Lockdown).
+
+## Lockdown
+
+| Layer | What it does |
+|---|---|
+| Code check | Before a cell runs, its syntax tree is checked. Names and attributes that start with `_`, `match` statements, imports other than `torch`, `math`, `itertools`, `collections` and `functools`, and attributes that reach files or frames (for example `save`, `load`, `from_file`, `tofile`, `gi_frame`) are refused. `.format` is allowed only on a written string without attribute or item fields. |
+| Namespace | Only safe built-in functions are available (no `open`, `exec`, `eval`, `compile`, `getattr`, `type`). `torch` is a restricted view without its submodules (except `linalg`, `fft`, `special`, `nn.functional` and `nn.init`) and without file or compiler functions. |
+| Process guard | An audit hook in the sandbox process refuses system commands, new processes, network access, `ctypes`, deleting or renaming files, writing any file, and reading or listing files outside the Python installation. It cannot be removed from inside the process. |
+
+The editor never needed any of the refused features: all 4,309 parsable cells from the GRPO run pass the code check. Cells from before the lockdown that used `open` or `exec` now fail with an error, which counts as an invalid code cell.
 
 ## API inside a cell
 
@@ -45,6 +56,10 @@ Prompts are input texts. The kernel wraps each one in the task prompt (instructi
 
 `kernel.launch` runs offline (`HF_HUB_OFFLINE=1`) and turns off the transformers hub kernels (`USE_HUB_KERNELS=NO`), so the target uses the installed `flash-linear-attention` package and the local model files. Values already set in the environment take precedence.
 
+## Targets
+
+A target adapter in `kernel/targets/` tells the kernel where a model keeps its layers, its `mlp.down_proj` weights and its output head. Two adapters exist: Qwen3.5 (`configs/kernel.yaml`) and Gemma 3 (`configs/kernel_gemma.yaml`). The Gemma runs use `configs/agent_gemma.yaml` and `configs/reference_lora_gemma.yaml`, which point to the Gemma kernel configuration.
+
 ## Smoke Test
 
-`python scripts/smoke_kernel.py` calls every function once, checks that autograd and invalid edits are refused, checks the timeout, and scores a hand-written edit. It uses the first task in `artifacts/tasks/clinc150_meta_test.jsonl`, or a small built-in task if the file does not exist.
+`python scripts/smoke_kernel.py` calls every function once, checks that autograd, invalid edits, system commands, file access and hidden attributes are refused, checks the timeout, and scores a hand-written edit. It uses the first task in `artifacts/tasks/clinc150_meta_test.jsonl`, or a small built-in task if the file does not exist.

@@ -3,7 +3,7 @@ tasks_config: configs/tasks.yaml
 reference_adapter: artifacts/warmup/adapter
 run_dir: artifacts/runs/grpo
 steps: 60
-checkpoint_every: 5
+checkpoint_every: 1
 group_size: 8
 tasks_per_step: 2
 learning_rate: 1.0e-5

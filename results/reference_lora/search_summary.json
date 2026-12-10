@@ -1,0 +1,151 @@
+{
+  "chosen": {
+    "learning_rate": 0.0001,
+    "steps": 200,
+    "held_out_loss": 1.0420297320251566,
+    "accuracy_change": 0.49016666666666664,
+    "tasks": 20
+  },
+  "grid": [
+    {
+      "learning_rate": 0.0001,
+      "steps": 10,
+      "held_out_loss": 0.6720484198878209,
+      "accuracy_change": 0.21791666666666668,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.0001,
+      "steps": 25,
+      "held_out_loss": 0.5688412577742699,
+      "accuracy_change": 0.40850000000000003,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.0001,
+      "steps": 50,
+      "held_out_loss": 1.1320169437564649,
+      "accuracy_change": 0.45325,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.0001,
+      "steps": 100,
+      "held_out_loss": 1.0456659348097683,
+      "accuracy_change": 0.4776666666666667,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.0001,
+      "steps": 200,
+      "held_out_loss": 1.0420297320251566,
+      "accuracy_change": 0.49016666666666664,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.0003,
+      "steps": 10,
+      "held_out_loss": 0.509902621695671,
+      "accuracy_change": 0.36366666666666664,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.0003,
+      "steps": 25,
+      "held_out_loss": 1.1812754578248903,
+      "accuracy_change": 0.4568333333333333,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.0003,
+      "steps": 50,
+      "held_out_loss": 1.3884150388181995,
+      "accuracy_change": 0.46525,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.0003,
+      "steps": 100,
+      "held_out_loss": 1.307857246226339,
+      "accuracy_change": 0.478,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.0003,
+      "steps": 200,
+      "held_out_loss": 1.2997566726678822,
+      "accuracy_change": 0.48541666666666666,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.001,
+      "steps": 10,
+      "held_out_loss": 0.956552730151008,
+      "accuracy_change": 0.40275,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.001,
+      "steps": 25,
+      "held_out_loss": 1.1237695715862877,
+      "accuracy_change": 0.4335833333333333,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.001,
+      "steps": 50,
+      "held_out_loss": 1.2274281336571162,
+      "accuracy_change": 0.3888333333333333,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.001,
+      "steps": 100,
+      "held_out_loss": 1.2604409072398985,
+      "accuracy_change": 0.392,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.001,
+      "steps": 200,
+      "held_out_loss": 1.2860916036252084,
+      "accuracy_change": 0.402,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.003,
+      "steps": 10,
+      "held_out_loss": 1.0458206994193606,
+      "accuracy_change": -0.18875,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.003,
+      "steps": 25,
+      "held_out_loss": 0.3365563605203498,
+      "accuracy_change": -0.23516666666666666,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.003,
+      "steps": 50,
+      "held_out_loss": 0.3142701473530168,
+      "accuracy_change": -0.23683333333333334,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.003,
+      "steps": 100,
+      "held_out_loss": 0.2946173968449188,
+      "accuracy_change": -0.2385,
+      "tasks": 20
+    },
+    {
+      "learning_rate": 0.003,
+      "steps": 200,
+      "held_out_loss": 0.28997677264391414,
+      "accuracy_change": -0.2385,
+      "tasks": 20
+    }
+  ]
+}

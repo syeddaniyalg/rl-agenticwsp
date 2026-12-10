@@ -83,6 +83,9 @@ def session_one_cells() -> list[tuple[str, str, object]]:
     return [
         ("timeout", "while True:\n    pass", failed_with("TimeoutError")),
         ("namespace after restart", "print(evaluate_support())", passed),
+        ("system commands refused", "import os\nos.system('echo refused')", failed_with("PermissionError")),
+        ("file access refused", "open('refused.txt', 'w')", failed_with("NameError")),
+        ("hidden attributes refused", "().__class__.__bases__", failed_with("PermissionError")),
     ]
 
 

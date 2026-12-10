@@ -1,0 +1,10 @@
+editor: qwen3.5-9b
+models_config: configs/models.yaml
+kernel_config: configs/kernel_gemma.yaml
+device: cuda:0
+max_steps: 12
+token_cap: 8192
+turn_tokens: 1536
+min_turn_tokens: 256
+temperature: 1.0
+max_batch_tokens: 32768

@@ -28,3 +28,12 @@ models:
       lora_targets: all-linear
       offload_embedding: true
       gradient_checkpointing: true
+  gemma-3-1b:
+    repo_id: google/gemma-3-1b-it
+    revision: dcc83ea841ab6100d6b47a070329e1ba4cf78752
+    role: target
+    settings:
+      dtype: float32
+      thinking: false
+      editable_weights: mlp_down
+      edit_rank: 8

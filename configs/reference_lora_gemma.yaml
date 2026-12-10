@@ -1,0 +1,6 @@
+kernel_config: configs/kernel_gemma.yaml
+tasks_config: configs/tasks.yaml
+search_tasks: 20
+learning_rates: [1.0e-4, 3.0e-4, 1.0e-3, 3.0e-3]
+checkpoints: [10, 25, 50, 100, 200]
+search_output: results/reference_lora_gemma/search.jsonl

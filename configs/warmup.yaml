@@ -13,3 +13,5 @@ accumulation: 4
 epochs: 1
 max_grad_norm: 1.0
 adapter: artifacts/warmup/adapter
+checkpoint: artifacts/warmup/checkpoint
+checkpoint_every: 10

@@ -18,6 +18,7 @@ from tqdm import tqdm
 from agent.episode import EpisodeRunner, GroupResult, rollout_settings
 from common.config import load_config
 from data.loading import load_builder
+from data.task import read_tasks
 from data.tasks import task_stream
 from editor.model import load_editor
 from kernel.client import start_local_kernel
@@ -31,6 +32,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--config", type=Path, default=Path("configs/agent.yaml"))
     parser.add_argument("--tasks-config", type=Path, default=Path("configs/tasks.yaml"))
     parser.add_argument("--tasks", type=int, default=10)
+    parser.add_argument("--task-set", default=None, help="A fixed task set in the tasks output folder, such as clinc150_meta_test. Default: the meta-train stream.")
     parser.add_argument("--sessions", type=int, default=8)
     parser.add_argument("--kernel-dtype", default=None)
     parser.add_argument("--adapter", type=Path, default=None, help="A LoRA adapter to load into the editor, such as the warm-up adapter.")
@@ -44,6 +46,10 @@ def meta_train_tasks(tasks_config: Path, count: int) -> list:
     entry = config["meta_train"]
     builder = load_builder(config, entry["source"], entry["split"], entry["k_set"])
     return list(islice(task_stream(builder, entry["name"]), count))
+
+
+def fixed_tasks(tasks_config: Path, name: str, count: int) -> list:
+    return read_tasks(Path(load_config(tasks_config)["output_root"]) / f"{name}.jsonl")[:count]
 
 
 def read_records(path: Path) -> list[dict]:
@@ -120,7 +126,8 @@ def live_metrics(records: list[dict]) -> dict:
 
 def run(args: argparse.Namespace, records: list[dict]) -> list[dict]:
     done = {record["task"] for record in records}
-    tasks = [task for task in meta_train_tasks(args.tasks_config, args.tasks) if task.id not in done]
+    pool = fixed_tasks(args.tasks_config, args.task_set, args.tasks) if args.task_set else meta_train_tasks(args.tasks_config, args.tasks)
+    tasks = [task for task in pool if task.id not in done]
     if not tasks:
         return records
     config = load_config(args.config)

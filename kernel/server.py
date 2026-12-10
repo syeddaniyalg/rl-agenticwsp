@@ -202,15 +202,20 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def build_server(config: dict, args: argparse.Namespace) -> KernelServer:
+def load_target(config: dict, device: str | None = None, dtype: str | None = None) -> Target:
     models = load_config(Path(config["models_config"]))
     spec = load_specs(models)[config["model"]]
-    device = resolve_device(args.device or config["device"])
-    dtype = DTYPES[args.dtype or config["dtype"] or spec.settings["dtype"]]
+    device = resolve_device(device or config["device"])
+    torch_dtype = DTYPES[dtype or config["dtype"] or spec.settings["dtype"]]
     start = time.perf_counter()
-    target = Target(spec.name, spec.local_dir(Path(models["root"])), device, dtype,
+    target = Target(spec.name, spec.local_dir(Path(models["root"])), device, torch_dtype,
                     spec.settings["edit_rank"], config["answer_tokens"], config["batch_size"])
-    print(f"{spec.name} loaded on {device} in {str(dtype).removeprefix('torch.')} ({time.perf_counter() - start:.0f} s)", flush=True)
+    print(f"{spec.name} loaded on {device} in {str(torch_dtype).removeprefix('torch.')} ({time.perf_counter() - start:.0f} s)", flush=True)
+    return target
+
+
+def build_server(config: dict, args: argparse.Namespace) -> KernelServer:
+    target = load_target(config, args.device, args.dtype)
     settings = {key: config[key] for key in ("cell_timeout", "output_limit", "sandbox_threads")}
     if args.cell_timeout is not None:
         settings["cell_timeout"] = args.cell_timeout

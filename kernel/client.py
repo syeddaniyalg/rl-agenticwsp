@@ -46,7 +46,10 @@ class KernelClient:
         return self.call("info")
 
     def shutdown(self) -> None:
-        self.call("shutdown")
+        try:
+            self.call("shutdown")
+        except (OSError, EOFError):
+            pass
         self.conn.close()
         if self.process is not None:
             self.process.wait()

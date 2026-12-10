@@ -1,0 +1,12 @@
+model: gemma-3-1b
+models_config: configs/models.yaml
+device: auto
+dtype: null
+host: 127.0.0.1
+port: 6000
+authkey_env: WSP_KERNEL_KEY
+cell_timeout: 60
+output_limit: 2000
+answer_tokens: 8
+batch_size: 32
+sandbox_threads: 2
