@@ -32,7 +32,18 @@ Accuracy change is the accuracy of the edited target on the held-out examples mi
 | Few-shot LoRA | +0.531 ± 0.077 | +0.531 ± 0.077 | 100% | 100% | 5.71 ± 0.97 | 0.007 |
 
 - **Paired differences against the warm-up editor.** GRPO: accuracy change +0.016 ± 0.058. LoRA: accuracy change +0.617 ± 0.073.
-- **Reading.** Neither editor transfers to Gemma: their edits are valid but lower accuracy on average, while ordinary LoRA training on the same examples works well. The edits are also far too large: their norm is hundreds to millions of times the norm of the edited weights, against about 0.4 with Qwen. A likely cause is that the editors build edits from activations, and Gemma's activations are on a much larger scale than Qwen's, but this has not been checked.
+- **Reading.** Neither editor transfers to Gemma: their edits are valid but lower accuracy on average, while ordinary LoRA training on the same examples works well. The edits are also far too large: their norm is hundreds to millions of times the norm of the edited weights, against about 0.4 with Qwen.
+- **Cause (checked on CPU, 2026-12-10).** In 79 of 80 Gemma episodes (and 158 of 160 Qwen episodes), the editor sets the size of its edit from the norm of the layer output, a step copied from the scripted demonstrations. In Qwen this norm is small (0.7 to 16 across layers). In Gemma the layer output is the residual stream, which grows to 300 to 9,600, while the `down_proj` inputs and weights have about the same scale as in Qwen. On layer 19 of the first meta-test task, the residual norm is 7,990 but the `down_proj` output norm is only 4.3. The same edit direction gave these held-out results:
+
+| Edit size taken from | Factor | Held-out loss | Accuracy |
+|---|---|---|---|
+| No edit | n/a | 7.75 | 0.33 |
+| Residual norm (the editor's choice) | 0.25 / 1 / 4 | 17.6 / 17.6 / 17.6 | 0.00 |
+| `down_proj` output norm | 0.25 | 4.53 | 0.37 |
+| `down_proj` output norm | 1 | 5.58 | 0.40 |
+| `down_proj` output norm | 4 | 15.58 | 0.03 |
+
+  The editor's edits are therefore about 1,900 times too strong for Gemma. Their effect is saturated, which is why the editor's own search over factors 0.25 to 4 always returned the same support loss. The editors learned a recipe whose scale rule holds only for Qwen. This is one task and one layer, so it shows the mechanism, not its size across all tasks.
 
 ## 2026-12-09: Meta-Test Comparison [evaluation/comparison.json]
 
