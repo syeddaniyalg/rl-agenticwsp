@@ -6,6 +6,9 @@ A dated record of every result, newest first. New results are added at the top a
 
 | Date | Stage | Editor | Tasks | Episodes | Valid edits | Accuracy change | Mean reward |
 |---|---|---|---|---|---|---|---|
+| 2026-12-10 | Gemma 3 1B transfer | Few-shot LoRA reference (no editor) | 20 meta-test | 20 | 100% | +0.53 | 5.71 |
+| 2026-12-10 | Gemma 3 1B transfer | GRPO | 20 meta-test | 80 | 95.0% | −0.07 | −3.05 |
+| 2026-12-10 | Gemma 3 1B transfer | Warm-up | 20 meta-test | 80 | 96.3% | −0.09 | −3.66 |
 | 2026-12-09 | Meta-test evaluation | Few-shot LoRA reference (no editor) | 20 meta-test | 20 | 100% | +0.44 | −0.37 |
 | 2026-12-09 | Meta-test evaluation | GRPO | 20 meta-test | 80 | 98.8% | +0.37 | 0.21 |
 | 2026-12-09 | Meta-test evaluation | Warm-up | 20 meta-test | 80 | 90.0% | +0.37 | 0.44 |
@@ -17,6 +20,19 @@ A dated record of every result, newest first. New results are added at the top a
 | 2026-12-05 | Untrained editor baseline | Untrained | 1 meta-train | 8 | 0% | 0 | n/a |
 
 Accuracy change is the accuracy of the edited target on the held-out examples minus the accuracy of the unedited target, on a scale from 0 to 1.
+
+## 2026-12-10: Gemma 3 1B Transfer [evaluation/gemma_comparison.json]
+
+- **Setup.** The same 20 `clinc150_meta_test` tasks with Gemma 3 1B as the target, a model the editors never saw in training. The editors are the ones trained on Qwen3.5-0.8B, with 4 episodes per task. The LoRA reference was searched again on Gemma (learning rate 3e-4, 200 steps) [reference_lora_gemma/search_summary.json]. The unedited Gemma answers the first listed code almost always (mean accuracy 0.23, mean held-out loss 6.5), so rewards are on a larger scale than with Qwen and are not comparable across targets.
+
+| Method | Accuracy change | Best of 4 | Valid edits | Reward > 0 | Reward of valid edits | Relative norm |
+|---|---|---|---|---|---|---|
+| Warm-up editor | −0.086 ± 0.081 | +0.062 ± 0.111 | 96.3% | 32.5% | −3.66 ± 2.12 | 3.8 million (mean) |
+| GRPO editor | −0.070 ± 0.095 | +0.048 ± 0.121 | 95.0% | 25.0% | −3.05 ± 1.89 | 898 ± 298 |
+| Few-shot LoRA | +0.531 ± 0.077 | +0.531 ± 0.077 | 100% | 100% | 5.71 ± 0.97 | 0.007 |
+
+- **Paired differences against the warm-up editor.** GRPO: accuracy change +0.016 ± 0.058. LoRA: accuracy change +0.617 ± 0.073.
+- **Reading.** Neither editor transfers to Gemma: their edits are valid but lower accuracy on average, while ordinary LoRA training on the same examples works well. The edits are also far too large: their norm is hundreds to millions of times the norm of the edited weights, against about 0.4 with Qwen. A likely cause is that the editors build edits from activations, and Gemma's activations are on a much larger scale than Qwen's, but this has not been checked.
 
 ## 2026-12-09: Meta-Test Comparison [evaluation/comparison.json]
 
