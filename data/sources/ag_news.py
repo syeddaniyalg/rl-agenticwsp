@@ -1,3 +1,5 @@
+import html
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -21,5 +23,12 @@ class AgNews(DataSource):
         return [to_example(index, text, label) for index, (text, label) in enumerate(tqdm(rows, total=len(frame), desc="ag_news"))]
 
 
+def clean_text(text: str) -> str:
+    text = html.unescape(re.sub(r"(?<!&)#(\d+);", r"&#\1;", text))
+    text = re.sub(r"<[^>]*>", " ", text)
+    text = text.replace("\\$", "$").replace("\\", " ")
+    return " ".join(text.split())
+
+
 def to_example(index: int, text: str, label: int) -> Example:
-    return Example(id=f"ag_news-train-{index}", text=text, label=LABEL_NAMES[label])
+    return Example(id=f"ag_news-train-{index}", text=clean_text(text), label=LABEL_NAMES[label])

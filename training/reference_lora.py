@@ -16,9 +16,16 @@ def task_codes(task: Task) -> list[str]:
     return sorted(task.codes.values())
 
 
-def lora_edits(target: Target, generator: torch.Generator) -> LowRankEdits:
+def layer_of(name: str) -> int:
+    return int(name.split(".layers.")[1].split(".")[0])
+
+
+def lora_edits(target: Target, generator: torch.Generator, layers: list[int] | None = None) -> LowRankEdits:
     edits = target.new_edits()
-    for name, (out_dim, in_dim) in target.shapes.items():
+    shapes = {name: shape for name, shape in target.shapes.items() if layers is None or layer_of(name) in layers}
+    if not shapes:
+        raise ValueError(f"No editable weights in layers {layers}.")
+    for name, (out_dim, in_dim) in shapes.items():
         down = torch.randn(in_dim, target.rank, generator=generator) / math.sqrt(in_dim)
         up = torch.zeros(out_dim, target.rank)
         edits.factors[name] = (up.to(target.device).requires_grad_(), down.to(target.device).requires_grad_())
@@ -44,9 +51,10 @@ def support_loss(target: Target, codes: list[str], examples: list[dict]) -> torc
     return torch.stack(losses).mean()
 
 
-def train_lora(target: Target, task: Task, learning_rate: float, checkpoints: list[int], generator: torch.Generator):
+def train_lora(target: Target, task: Task, learning_rate: float, checkpoints: list[int], generator: torch.Generator,
+               layers: list[int] | None = None):
     codes, examples = task_codes(task), examples_of(task.few_shot)
-    edits = lora_edits(target, generator)
+    edits = lora_edits(target, generator, layers)
     optimizer = torch.optim.Adam([factor for pair in edits.factors.values() for factor in pair], lr=learning_rate)
     with target.using(edits):
         for step in range(1, max(checkpoints) + 1):

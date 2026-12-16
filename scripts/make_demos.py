@@ -18,13 +18,14 @@ from agent.episode import GroupResult, rollout_settings
 from common.config import load_config
 from common.seed import make_rng
 from data.loading import load_builder
+from data.task import read_tasks
 from data.tasks import task_stream
 from demos.policy import Variant, scripted_replies
 from demos.runner import ScriptedRunner, tokenizer_editor
 from kernel.client import start_local_kernel
 from models.spec import load_specs
 
-SCORE_KEYS = ("valid", "failure", "reward", "loss", "accuracy", "support_loss", "support_accuracy")
+SCORE_KEYS = ("valid", "failure", "reward", "loss", "accuracy", "support_loss", "support_accuracy", "edit")
 
 
 def parse_args() -> argparse.Namespace:
@@ -33,6 +34,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--tasks", type=int, default=20)
     parser.add_argument("--kernel-dtype", default=None)
     parser.add_argument("--summary", action="store_true", help="Only summarize an existing demonstration file.")
+    parser.add_argument("--task-set", default=None, help="Run the recipe on a fixed task set, such as clinc150_meta_test, instead of the warm-up stream.")
+    parser.add_argument("--output", type=Path, default=None, help="Output file. Default: the demos path in the config.")
+    parser.add_argument("--agent-config", type=Path, default=None, help="Agent configuration. Default: the one in the config.")
     return parser.parse_args()
 
 
@@ -41,6 +45,11 @@ def warmup_tasks(config: dict, count: int) -> list:
     entry = tasks_config["meta_train"]
     builder = load_builder(tasks_config, entry["source"], entry["split"], entry["k_set"])
     return list(islice(task_stream(builder, config["task_stream"]), count))
+
+
+def fixed_tasks(config: dict, name: str, count: int) -> list:
+    tasks_config = load_config(Path(config["tasks_config"]))
+    return read_tasks(Path(tasks_config["output_root"]) / f"{name}.jsonl")[:count]
 
 
 def read_records(path: Path) -> list[dict]:
@@ -101,10 +110,11 @@ def live_metrics(records: list[dict]) -> dict:
 
 def run(args: argparse.Namespace, config: dict, records: list[dict], output: Path) -> list[dict]:
     done = {record["task"] for record in records}
-    tasks = [task for task in warmup_tasks(config, args.tasks) if task.id not in done]
+    pool = fixed_tasks(config, args.task_set, args.tasks) if args.task_set else warmup_tasks(config, args.tasks)
+    tasks = [task for task in pool if task.id not in done]
     if not tasks:
         return records
-    agent = load_config(Path(config["agent_config"]))
+    agent = load_config(args.agent_config or Path(config["agent_config"]))
     models = load_config(Path(agent["models_config"]))
     spec = load_specs(models)[agent["editor"]]
     variants = [Variant(layer, tuple(config["factors"])) for layer in config["layers"]]
@@ -137,7 +147,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     args = parse_args()
     config = load_config(args.config)
-    output = Path(config["demos"])
+    output = args.output or Path(config["demos"])
     output.parent.mkdir(parents=True, exist_ok=True)
     records = read_records(output)
     if not args.summary:

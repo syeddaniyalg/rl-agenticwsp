@@ -6,6 +6,16 @@ A dated record of every result, newest first. New results are added at the top a
 
 | Date | Stage | Editor | Tasks | Episodes | Valid edits | Accuracy change | Mean reward |
 |---|---|---|---|---|---|---|---|
+| 2026-12-15 | Phase A, CLINC150 | Untrained | 20 meta-test | 80 | 2.5% | −0.00 | n/a |
+| 2026-12-15 | Phase A, CLINC150 | Scripted recipe, support-selected layer (no editor) | 20 meta-test | 20 | 100% | +0.48 | n/a |
+| 2026-12-15 | Phase A, CLINC150 | In-context learning (no editor) | 20 meta-test | 20 | n/a | +0.50 | n/a |
+| 2026-12-15 | Phase A, CLINC150 | Layer-18 LoRA reference (no editor) | 20 meta-test | 20 | 100% | +0.50 | n/a |
+| 2026-12-14 | AG News generalization | Few-shot LoRA reference (no editor) | 20 test | 20 | 100% | +0.11 | −2.90 |
+| 2026-12-14 | AG News generalization | GRPO | 20 test | 80 | 95.0% | +0.05 | −0.36 |
+| 2026-12-12 | AG News generalization | Warm-up | 20 test | 80 | 65.0% | +0.04 | −0.37 |
+| 2026-12-12 | TREC generalization | Few-shot LoRA reference (no editor) | 20 test | 20 | 100% | +0.20 | −2.27 |
+| 2026-12-12 | TREC generalization | GRPO | 20 test | 80 | 92.5% | +0.20 | 0.24 |
+| 2026-12-12 | TREC generalization | Warm-up | 20 test | 80 | 78.8% | +0.17 | 0.21 |
 | 2026-12-10 | Gemma 3 1B transfer | Few-shot LoRA reference (no editor) | 20 meta-test | 20 | 100% | +0.53 | 5.71 |
 | 2026-12-10 | Gemma 3 1B transfer | GRPO | 20 meta-test | 80 | 95.0% | −0.07 | −3.05 |
 | 2026-12-10 | Gemma 3 1B transfer | Warm-up | 20 meta-test | 80 | 96.3% | −0.09 | −3.66 |
@@ -20,6 +30,83 @@ A dated record of every result, newest first. New results are added at the top a
 | 2026-12-05 | Untrained editor baseline | Untrained | 1 meta-train | 8 | 0% | 0 | n/a |
 
 Accuracy change is the accuracy of the edited target on the held-out examples minus the accuracy of the unedited target, on a scale from 0 to 1.
+
+## 2026-12-15: Phase A Baselines [analysis/phase_a_clinc.json, analysis/phase_a_trec.json, analysis/phase_a_ag_news.json, analysis/phase_a_gemma.json]
+
+- **Setup.** The first 20 tasks of CLINC150 meta-test, TREC and AG News with Qwen3.5-0.8B, and CLINC150 meta-test with Gemma 3 1B, as planned in Phase A of the [experiment program](../notes/.notes/plan/experiments/README.md). The new baselines are:
+  - **Scripted recipe, random layer:** the recipe of the warm-up demonstrations run once on each of the layers 14 to 21. The mean over the 8 layers is the expected result of a randomly chosen layer.
+  - **Scripted recipe, support-selected layer:** of those 8 runs, the one with the lowest loss on the task's few-shot examples. This rule uses only the few-shot examples, but it applies 8 edits per task while an editor episode commits to one.
+  - **In-context learning:** the target answers with the few-shot examples in its prompt, without any weight change.
+  - **Layer-18 LoRA:** rank 8 on the down projection of layer 18 only, the same single matrix the GRPO editor edits most often. Its settings were searched again on 20 meta-train tasks and chosen by accuracy change (learning rate 3e-4, 100 steps).
+  - **Untrained editor:** Qwen3.5-9B without the adapter, 4 episodes per task.
+- **Accuracy change** (± is a 95% normal interval over the 20 tasks; invalid episodes count as 0).
+
+| Method | CLINC150 | TREC | AG News | Gemma |
+|---|---|---|---|---|
+| Untrained editor | −0.002 ± 0.004 | −0.003 ± 0.005 | −0.003 ± 0.006 | not run |
+| Warm-up editor | +0.370 ± 0.065 | +0.166 ± 0.046 | +0.037 ± 0.032 | −0.086 ± 0.081 |
+| GRPO editor | +0.369 ± 0.066 | +0.201 ± 0.039 | +0.053 ± 0.050 | −0.070 ± 0.095 |
+| Scripted recipe, random layer | +0.366 ± 0.049 | +0.198 ± 0.036 | +0.071 ± 0.036 | −0.027 ± 0.072 |
+| Scripted recipe, support-selected layer | +0.480 ± 0.063 | +0.242 ± 0.039 | +0.161 ± 0.054 | +0.135 ± 0.127 |
+| In-context learning | +0.497 ± 0.076 | +0.161 ± 0.037 | +0.064 ± 0.035 | +0.552 ± 0.077 |
+| LoRA, 24 layers | +0.441 ± 0.067 | +0.199 ± 0.044 | +0.114 ± 0.055 | +0.531 ± 0.077 |
+| LoRA, layer 18 only | +0.497 ± 0.072 | +0.223 ± 0.035 | +0.134 ± 0.031 | not run |
+
+- **Paired differences, method minus GRPO editor.**
+
+| Method | CLINC150 | TREC | AG News | Gemma |
+|---|---|---|---|---|
+| Untrained editor | −0.371 ± 0.065 | −0.204 ± 0.039 | −0.056 ± 0.050 | not run |
+| Scripted recipe, random layer | −0.003 ± 0.040 | −0.004 ± 0.020 | +0.018 ± 0.041 | +0.044 ± 0.038 |
+| Scripted recipe, support-selected layer | +0.111 ± 0.060 | +0.041 ± 0.032 | +0.108 ± 0.059 | +0.205 ± 0.114 |
+| In-context learning | +0.128 ± 0.063 | −0.041 ± 0.037 | +0.011 ± 0.048 | +0.622 ± 0.079 |
+| LoRA, layer 18 only | +0.128 ± 0.080 | +0.021 ± 0.039 | +0.081 ± 0.050 | not run |
+
+- **Reading.**
+  - The untrained editor produced a valid edit in 2.5% to 3.7% of episodes and never improved the target, so training is what makes the editor work.
+  - The GRPO editor matches the scripted recipe on a random layer on all four sets. Its learned choice of layer and factor adds nothing measurable over the recipe it was trained to imitate.
+  - The support-selected recipe is above the GRPO editor on all four sets, and every interval excludes 0. H1 is therefore refuted at Phase A strength, with the caveat that the rule applies 8 edits per task.
+  - LoRA on the same single matrix is above the editor on CLINC150 and AG News and level on TREC, so the gap is not caused by the one-matrix edit budget.
+  - In-context learning is above the editor on CLINC150 and Gemma, below it on TREC, and level on AG News. H2 is mixed.
+- **Run notes.** The CLINC150 untrained-editor run was stopped once by hand and restarted with `run_phase_a.ps1 -From "clinc untrained editor"`. The 4 tasks finished before the stop were kept.
+
+## 2026-12-14: Behaviour Analysis of Editor Episodes [analysis/episode_behaviour.json]
+
+- **Method.** `scripts/analyze_episodes.py` compares every code line of the valid episodes with the four cells of the scripted recipe used for the warm-up demonstrations (numbers in a line are ignored, so a different layer or factor still counts as the recipe). The demonstrations themselves score 0% new lines, which checks the measure.
+
+| Run | Valid episodes | Fully on the recipe | Mean share of new lines | Most chosen layers | Most chosen factor |
+|---|---|---|---|---|---|
+| CLINC150 warm-up | 72 / 80 | 94.4% | 0.4% | 17, 16, 15 | 0.5 |
+| CLINC150 GRPO | 79 / 80 | 93.7% | 0.6% | 17, 18, 19 | 0.25 |
+| TREC warm-up | 63 / 80 | 98.4% | 0.0% | 17, 16, 19 | 0.25 |
+| TREC GRPO | 74 / 80 | 98.6% | 0.1% | 18, 19, 17 | 0.25 |
+| AG News warm-up | 52 / 80 | 88.5% | 0.8% | 16, 17, 19 | 0.25 |
+| AG News GRPO | 76 / 80 | 98.7% | 0.4% | 18, 19, 17 | 0.25 |
+| Gemma warm-up | 77 / 80 | 89.6% | 1.7% | 22, 21, 17 | 0.25 |
+| Gemma GRPO | 76 / 80 | 97.4% | 0.6% | 21, 19, 18 | 0.25 |
+
+- **Reading.** The editors run the scripted recipe and change only the layer and the scale factor. GRPO narrowed both choices (layers 17 to 19, factor 0.25) and made the editor follow the recipe more strictly. No editor wrote a new editing procedure. Whether the learned choices are better than a fixed rule is tested in Phase A of the [experiment program](../notes/.notes/plan/experiments/README.md).
+
+## 2026-12-14: Task Generalization, TREC and AG News [evaluation/trec_comparison.json, evaluation/ag_news_comparison.json]
+
+- **Setup.** The first 20 tasks of `trec_test` (K = 6, short questions) and `ag_news_test` (K = 4, news texts about 5 times longer than CLINC150 queries), with Qwen3.5-0.8B as the target. Neither dataset was used in training. Each editor ran 4 episodes per task. The LoRA reference reuses the settings chosen on CLINC150 meta-train tasks (learning rate 1e-4, 200 steps). Unedited accuracy is 0.17 on TREC and 0.22 on AG News. Accuracy change counts an invalid edit as 0.
+
+| Dataset | Method | Accuracy change | Best of 4 | Valid edits | Reward > 0 | Reward of valid edits |
+|---|---|---|---|---|---|---|
+| TREC | Warm-up editor | +0.166 ± 0.046 | +0.268 ± 0.045 | 78.8% | 63.8% | 0.21 ± 0.13 |
+| TREC | GRPO editor | +0.201 ± 0.039 | +0.270 ± 0.042 | 92.5% | 80.0% | 0.24 ± 0.08 |
+| TREC | Few-shot LoRA | +0.199 ± 0.044 | +0.199 ± 0.044 | 100% | 0% | −2.27 ± 0.44 |
+| AG News | Warm-up editor | +0.037 ± 0.032 | +0.115 ± 0.044 | 65.0% | 13.8% | −0.37 ± 0.22 |
+| AG News | GRPO editor | +0.053 ± 0.050 | +0.113 ± 0.046 | 95.0% | 23.7% | −0.36 ± 0.20 |
+| AG News | Few-shot LoRA | +0.114 ± 0.055 | +0.114 ± 0.055 | 100% | 0% | −2.90 ± 0.57 |
+
+- **Paired differences, GRPO minus warm-up.** TREC: accuracy change +0.036 ± 0.032, reward > 0 +0.163 ± 0.125. AG News: accuracy change +0.016 ± 0.043, reward > 0 +0.100 ± 0.148.
+- **Reading.** Both editors transfer to TREC: GRPO matches the LoRA reference on average and its best of four is higher, and TREC is the only evaluation where GRPO improves accuracy over the warm-up editor by a margin close to significance. On AG News all methods gain little, and the editors gain less than LoRA. GRPO's clearest effect is again reliability: on AG News the warm-up editor failed to produce an edit in 28 of 80 episodes, mostly because it wrapped texts with apostrophes in single quotes and its code failed with `SyntaxError`, while GRPO failed in 4. The LoRA reference raised the held-out loss in every task of both datasets, as on CLINC150.
+- **Run notes.** The runs were interrupted several times: twice by Windows Update restarts and, most likely, by the console window being paused (Windows QuickEdit mode). `scripts/run_generalization.ps1` resumes from the last saved task, so finished tasks were kept and an interrupted task was run again from its start. One attempt of the AG News warm-up run ended with exit code 1 and was retried.
+
+## 2026-12-11: AG News Text Cleaning
+
+Not a result, but it changes the AG News tasks. The raw AG News texts contain storage leftovers: backslashes (`\$70bn`, `left-wing\President`) in 11% of the texts of the first 20 test tasks, and HTML codes (`#39;`, `&lt;b&gt;`) in 27%. In a first run of the warm-up editor (4 tasks, 16 episodes), the editor copied these texts into Python strings, its code failed with `SyntaxError`, and 6 of 16 episodes ended without an edit. The loader now decodes HTML codes, removes HTML tags, turns `\$` into `$` and other backslashes into spaces (`clean_text` in `data/sources/ag_news.py`). The rebuilt `ag_news_test` has the same examples and codes in all 50 tasks; only the text changed. The CLINC150 and TREC task files are unchanged. The 4 uncleaned results were discarded and are not reported.
 
 ## 2026-12-10: Gemma 3 1B Transfer [evaluation/gemma_comparison.json]
 

@@ -1,0 +1,61 @@
+{
+  "tasks": 20,
+  "episodes": 160,
+  "valid_edit_rate": 1.0,
+  "positive_reward_share": 0.79375,
+  "mean_accuracy_change": 0.1978125,
+  "mean_best_accuracy_change_per_task": 0.31,
+  "tasks_with_a_positive_episode": 20,
+  "mean_tokens": 2745.075,
+  "mean_group_seconds": 79.77196422000002,
+  "by_layer": {
+    "14": {
+      "episodes": 20,
+      "positive_share": 0.6,
+      "mean_reward": 0.006388591893871015,
+      "mean_accuracy_change": 0.105
+    },
+    "15": {
+      "episodes": 20,
+      "positive_share": 1.0,
+      "mean_reward": 0.30254248023343583,
+      "mean_accuracy_change": 0.2175
+    },
+    "16": {
+      "episodes": 20,
+      "positive_share": 0.95,
+      "mean_reward": 0.33063287117208046,
+      "mean_accuracy_change": 0.24916666666666668
+    },
+    "17": {
+      "episodes": 20,
+      "positive_share": 0.95,
+      "mean_reward": 0.3099326227751832,
+      "mean_accuracy_change": 0.2575
+    },
+    "18": {
+      "episodes": 20,
+      "positive_share": 0.95,
+      "mean_reward": 0.3028452506098741,
+      "mean_accuracy_change": 0.2316666666666667
+    },
+    "19": {
+      "episodes": 20,
+      "positive_share": 0.8,
+      "mean_reward": 0.036115699527193436,
+      "mean_accuracy_change": 0.17666666666666667
+    },
+    "20": {
+      "episodes": 20,
+      "positive_share": 0.45,
+      "mean_reward": -0.20796796833034023,
+      "mean_accuracy_change": 0.15333333333333332
+    },
+    "21": {
+      "episodes": 20,
+      "positive_share": 0.65,
+      "mean_reward": -0.03293880944567114,
+      "mean_accuracy_change": 0.19166666666666668
+    }
+  }
+}

@@ -67,7 +67,7 @@ def search_record(target, task, config: dict) -> dict:
     runs = []
     for learning_rate in config["learning_rates"]:
         generator = torch.Generator().manual_seed(SEED)
-        for step, train_loss, edits in train_lora(target, task, learning_rate, config["checkpoints"], generator):
+        for step, train_loss, edits in train_lora(target, task, learning_rate, config["checkpoints"], generator, config.get("layers")):
             held_out = target.evaluate(task_codes(task), examples_of(task.held_out), edits)
             runs.append({"learning_rate": learning_rate, "step": step, "train_loss": train_loss,
                          "loss": held_out["loss"], "accuracy": held_out["accuracy"]})
@@ -105,11 +105,11 @@ def run_search(target, config: dict, path: Path) -> None:
     print(f"saved to {summary_path}")
 
 
-def evaluation_record(target, task, chosen: dict) -> dict:
+def evaluation_record(target, task, chosen: dict, layers: list[int] | None) -> dict:
     start = time.perf_counter()
     base = base_scores(target, task)
     generator = torch.Generator().manual_seed(SEED)
-    edits = [edits for _, _, edits in train_lora(target, task, chosen["learning_rate"], [chosen["steps"]], generator)][-1]
+    edits = [edits for _, _, edits in train_lora(target, task, chosen["learning_rate"], [chosen["steps"]], generator, layers)][-1]
     session = {"session": 0, **score_edits(target, task, edits, base["loss"])}
     return {"task": task.id, "k": task.k, "seconds": time.perf_counter() - start, "base": base,
             "learning_rate": chosen["learning_rate"], "train_steps": chosen["steps"], "sessions": [session]}
@@ -126,7 +126,7 @@ def run_evaluation(target, config: dict, args: argparse.Namespace) -> None:
     tasks = [task for task in fixed_tasks(Path(config["tasks_config"]), args.task_set, args.tasks) if task.id not in done]
     with tqdm(tasks, desc="lora evaluation") as bar:
         for task in bar:
-            record = evaluation_record(target, task, chosen)
+            record = evaluation_record(target, task, chosen, config.get("layers"))
             append_record(args.output, record)
             records.append(record)
             changes = [r["sessions"][0]["accuracy"] - r["base"]["accuracy"] if r["sessions"][0]["valid"] else 0.0 for r in records]
