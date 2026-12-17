@@ -37,6 +37,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--task-set", default=None, help="Run the recipe on a fixed task set, such as clinc150_meta_test, instead of the warm-up stream.")
     parser.add_argument("--output", type=Path, default=None, help="Output file. Default: the demos path in the config.")
     parser.add_argument("--agent-config", type=Path, default=None, help="Agent configuration. Default: the one in the config.")
+    parser.add_argument("--scale", choices=["layer_output", "down_proj_output"], default="layer_output", help="Norm that sets the size of the edit.")
     return parser.parse_args()
 
 
@@ -117,7 +118,7 @@ def run(args: argparse.Namespace, config: dict, records: list[dict], output: Pat
     agent = load_config(args.agent_config or Path(config["agent_config"]))
     models = load_config(Path(agent["models_config"]))
     spec = load_specs(models)[agent["editor"]]
-    variants = [Variant(layer, tuple(config["factors"])) for layer in config["layers"]]
+    variants = [Variant(layer, tuple(config["factors"]), args.scale) for layer in config["layers"]]
     client = start_local_kernel(Path(agent["kernel_config"]), ["--dtype", args.kernel_dtype] if args.kernel_dtype else [])
     try:
         runner = ScriptedRunner(tokenizer_editor(spec.local_dir(Path(models["root"]))), client, rollout_settings(agent))

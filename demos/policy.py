@@ -43,6 +43,11 @@ print("chosen factor:", best, evaluate_support())"""
 
 FINISH = "final_edit()"
 
+SCALES = {
+    "layer_output": "size = get_activations(texts, layer).norm(dim=1).mean().item()",
+    "down_proj_output": "size = (inputs @ read_weights(name).T).norm(dim=1).mean().item()",
+}
+
 OPENERS = {
     "setup": [
         "I will first record the examples, find the output embedding, and check the current support accuracy.",
@@ -71,6 +76,7 @@ OPENERS = {
 class Variant:
     layer: int
     factors: tuple[float, ...]
+    scale: str = "layer_output"
 
 
 def tool_reply(sentence: str, code: str) -> str:
@@ -82,7 +88,7 @@ def scripted_replies(task: Task, variant: Variant, rng: Random) -> list[str]:
     codes = sorted(task.codes.values())
     cells = [
         ("setup", SETUP.format(examples=repr(examples), codes=repr(codes))),
-        ("directions", DIRECTIONS.format(layer=variant.layer)),
+        ("directions", DIRECTIONS.format(layer=variant.layer).replace(SCALES["layer_output"], SCALES[variant.scale])),
         ("search", SEARCH.format(factors=repr(list(variant.factors)))),
         ("finish", FINISH),
     ]
