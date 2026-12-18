@@ -1,0 +1,354 @@
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:00<01:10,  4.54it/s]Loading weights:  28%|██▊       | 89/320 [00:00<00:00, 344.73it/s]Loading weights:  54%|█████▍    | 172/320 [00:00<00:00, 513.62it/s]Loading weights:  83%|████████▎ | 265/320 [00:00<00:00, 649.75it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 541.29it/s]
+qwen3.5-0.8b loaded on mps in float32 (2 s)
+kernel ready on 127.0.0.1:6000
+demo groups:   0%|          | 0/20 [00:00<?, ?it/s][transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device of the inputs. This is correct but much slower.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device of the inputs. This is correct but much slower.
+demo groups:   0%|          | 0/20 [05:58<?, ?it/s, positive=0.25, d_acc=0.200, group_s=359]demo groups:   5%|▌         | 1/20 [05:58<1:53:33, 358.62s/it, positive=0.25, d_acc=0.200, group_s=359]demo groups:   5%|▌         | 1/20 [09:52<1:53:33, 358.62s/it, positive=0.62, d_acc=0.252, group_s=296]demo groups:  10%|█         | 2/20 [09:52<1:25:31, 285.06s/it, positive=0.62, d_acc=0.252, group_s=296]demo groups:  10%|█         | 2/20 [21:46<1:25:31, 285.06s/it, positive=0.75, d_acc=0.310, group_s=435]demo groups:  15%|█▌        | 3/20 [21:46<2:16:14, 480.87s/it, positive=0.75, d_acc=0.310, group_s=435]demo groups:  15%|█▌        | 3/20 [35:40<2:16:14, 480.87s/it, positive=0.78, d_acc=0.290, group_s=535]demo groups:  20%|██        | 4/20 [35:40<2:45:27, 620.49s/it, positive=0.78, d_acc=0.290, group_s=535]demo groups:  20%|██        | 4/20 [39:56<2:45:27, 620.49s/it, positive=0.82, d_acc=0.275, group_s=479]demo groups:  25%|██▌       | 5/20 [39:56<2:02:15, 489.01s/it, positive=0.82, d_acc=0.275, group_s=479]demo groups:  25%|██▌       | 5/20 [45:16<2:02:15, 489.01s/it, positive=0.85, d_acc=0.283, group_s=453]demo groups:  30%|███       | 6/20 [45:16<1:40:39, 431.42s/it, positive=0.85, d_acc=0.283, group_s=453]demo groups:  30%|███       | 6/20 [51:30<1:40:39, 431.42s/it, positive=0.88, d_acc=0.309, group_s=441]demo groups:  35%|███▌      | 7/20 [51:30<1:29:24, 412.68s/it, positive=0.88, d_acc=0.309, group_s=441]demo groups:  35%|███▌      | 7/20 [56:17<1:29:24, 412.68s/it, positive=0.89, d_acc=0.323, group_s=422]demo groups:  40%|████      | 8/20 [56:17<1:14:33, 372.79s/it, positive=0.89, d_acc=0.323, group_s=422]demo groups:  40%|████      | 8/20 [1:03:18<1:14:33, 372.79s/it, positive=0.90, d_acc=0.331, group_s=422]demo groups:  45%|████▌     | 9/20 [1:03:18<1:11:07, 387.94s/it, positive=0.90, d_acc=0.331, group_s=422]demo groups:  45%|████▌     | 9/20 [1:17:01<1:11:07, 387.94s/it, positive=0.91, d_acc=0.341, group_s=462]demo groups:  50%|█████     | 10/20 [1:17:01<1:27:01, 522.13s/it, positive=0.91, d_acc=0.341, group_s=462]demo groups:  50%|█████     | 10/20 [1:25:30<1:27:01, 522.13s/it, positive=0.92, d_acc=0.364, group_s=466]demo groups:  55%|█████▌    | 11/20 [1:25:30<1:17:42, 518.10s/it, positive=0.92, d_acc=0.364, group_s=466]demo groups:  55%|█████▌    | 11/20 [1:30:20<1:17:42, 518.10s/it, positive=0.91, d_acc=0.361, group_s=452]demo groups:  60%|██████    | 12/20 [1:30:20<59:50, 448.83s/it, positive=0.91, d_acc=0.361, group_s=452]  demo groups:  60%|██████    | 12/20 [1:36:00<59:50, 448.83s/it, positive=0.90, d_acc=0.375, group_s=443]demo groups:  65%|██████▌   | 13/20 [1:36:00<48:30, 415.75s/it, positive=0.90, d_acc=0.375, group_s=443]demo groups:  65%|██████▌   | 13/20 [1:49:46<48:30, 415.75s/it, positive=0.91, d_acc=0.379, group_s=470]demo groups:  70%|███████   | 14/20 [1:49:46<53:58, 539.70s/it, positive=0.91, d_acc=0.379, group_s=470]Process SpawnProcess-117:
+Process SpawnProcess-118:
+Process SpawnProcess-114:
+Process SpawnProcess-119:
+Process SpawnProcess-121:
+Process SpawnProcess-115:
+Process SpawnProcess-116:
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/worker.py", line 41, in main
+    message = conn.recv()
+              ^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/worker.py", line 41, in main
+    message = conn.recv()
+              ^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 395, in _recv
+    chunk = read(handle, remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/worker.py", line 41, in main
+    message = conn.recv()
+              ^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 395, in _recv
+    chunk = read(handle, remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/worker.py", line 41, in main
+    message = conn.recv()
+              ^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+KeyboardInterrupt
+KeyboardInterrupt
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/worker.py", line 41, in main
+    message = conn.recv()
+              ^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/worker.py", line 41, in main
+    message = conn.recv()
+              ^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 395, in _recv
+    chunk = read(handle, remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 395, in _recv
+    chunk = read(handle, remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 395, in _recv
+    chunk = read(handle, remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+KeyboardInterrupt
+KeyboardInterrupt
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/worker.py", line 41, in main
+    message = conn.recv()
+              ^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 395, in _recv
+    chunk = read(handle, remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 395, in _recv
+    chunk = read(handle, remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+KeyboardInterrupt
+Process SpawnProcess-120:
+demo groups:  70%|███████   | 14/20 [1:53:04<48:27, 484.63s/it, positive=0.91, d_acc=0.379, group_s=470]
+Traceback (most recent call last):
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/worker.py", line 41, in main
+    message = conn.recv()
+              ^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 395, in _recv
+    chunk = read(handle, remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+Traceback (most recent call last):
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/demos/runner.py", line 30, in run_scripted
+    self.play(trajectories)
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/demos/runner.py", line 47, in play
+    self.advance(trajectory, script[turn])
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/agent/episode.py", line 84, in advance
+    output, ok, finished = self.execute(trajectory, parsed)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/agent/episode.py", line 96, in execute
+    result = self.client.execute(trajectory.session, parsed.code)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/client.py", line 36, in execute
+    return self.call("execute", session=session, code=code)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/client.py", line 26, in call
+    reply = self.conn.recv()
+            ^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 395, in _recv
+    chunk = read(handle, remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/scripts/make_demos.py", line 129, in run
+    record = group_record(runner.run_scripted(task, replies), variants, task.k)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/demos/runner.py", line 33, in run_scripted
+    self.client.end_episode()
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/client.py", line 43, in end_episode
+    self.call("end_episode")
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/client.py", line 26, in call
+    reply = self.conn.recv()
+            ^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 395, in _recv
+    chunk = read(handle, remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/scripts/make_demos.py", line 162, in <module>
+    main()
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/scripts/make_demos.py", line 156, in main
+    records = run(args, config, records, output)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/scripts/make_demos.py", line 135, in run
+    client.shutdown()
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/client.py", line 50, in shutdown
+    self.call("shutdown")
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/client.py", line 26, in call
+    reply = self.conn.recv()
+            ^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/mominjahangir/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 395, in _recv
+    chunk = read(handle, remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/launch.py", line 14, in <module>
+    main()
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/launch.py", line 10, in main
+    serve()
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/server.py", line 232, in main
+    server.serve(args.host or config["host"], args.port or config["port"], authkey.encode("utf-8"))
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/server.py", line 151, in serve
+    running = self.handle_client(conn)
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/server.py", line 163, in handle_client
+    conn.send(self.dispatch(method, kwargs))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/server.py", line 169, in dispatch
+    return {"ok": True, "result": getattr(self, method)(**kwargs)}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/server.py", line 64, in execute
+    observation = state.sandbox.run(code, lambda name, kwargs: self.serve_api(state, name, kwargs), self.settings["cell_timeout"])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/sandbox.py", line 47, in run
+    self.conn.send(serve_api(message[1], message[2]))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/server.py", line 64, in <lambda>
+    observation = state.sandbox.run(code, lambda name, kwargs: self.serve_api(state, name, kwargs), self.settings["cell_timeout"])
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/server.py", line 107, in serve_api
+    return "ok", getattr(self, f"api_{name}")(state, **kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/server.py", line 130, in api_evaluate_support
+    result = self.target.evaluate(self.episode.codes, self.episode.few_shot, state.edits)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/target.py", line 103, in evaluate
+    for loss in self.answer_losses(prompts[start:start + self.batch_size], targets[start:start + self.batch_size])]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mominjahangir/Documents/LUMS/Courses/CS-6304 ATML/ATML Project/ATMLProject/rl-agenticwsp/kernel/target.py", line 179, in answer_losses
+    losses.append(float(F.cross_entropy(logits, torch.tensor(target, device=self.device))))
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:00<01:07,  4.75it/s]Loading weights:  30%|██▉       | 95/320 [00:00<00:00, 379.24it/s]Loading weights:  61%|██████    | 194/320 [00:00<00:00, 601.36it/s]Loading weights:  90%|████████▉ | 287/320 [00:00<00:00, 707.90it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 578.35it/s]
+qwen3.5-0.8b loaded on mps in float32 (1 s)
+kernel ready on 127.0.0.1:6000
+demo groups:   0%|          | 0/6 [00:00<?, ?it/s][transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device of the inputs. This is correct but much slower.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device of the inputs. This is correct but much slower.
+demo groups:   0%|          | 0/6 [06:12<?, ?it/s, positive=0.91, d_acc=0.381, group_s=464]demo groups:  17%|█▋        | 1/6 [06:12<31:00, 372.07s/it, positive=0.91, d_acc=0.381, group_s=464]demo groups:  17%|█▋        | 1/6 [18:12<31:00, 372.07s/it, positive=0.91, d_acc=0.384, group_s=480]demo groups:  33%|███▎      | 2/6 [18:12<38:28, 577.14s/it, positive=0.91, d_acc=0.384, group_s=480]demo groups:  33%|███▎      | 2/6 [31:54<38:28, 577.14s/it, positive=0.92, d_acc=0.390, group_s=500]demo groups:  50%|█████     | 3/6 [31:54<34:26, 688.97s/it, positive=0.92, d_acc=0.390, group_s=500]demo groups:  50%|█████     | 3/6 [37:39<34:26, 688.97s/it, positive=0.92, d_acc=0.391, group_s=491]demo groups:  67%|██████▋   | 4/6 [37:39<18:26, 553.18s/it, positive=0.92, d_acc=0.391, group_s=491]demo groups:  67%|██████▋   | 4/6 [47:07<18:26, 553.18s/it, positive=0.93, d_acc=0.393, group_s=495]demo groups:  83%|████████▎ | 5/6 [47:07<09:18, 558.56s/it, positive=0.93, d_acc=0.393, group_s=495]demo groups:  83%|████████▎ | 5/6 [52:47<09:18, 558.56s/it, positive=0.93, d_acc=0.383, group_s=488]demo groups: 100%|██████████| 6/6 [52:47<00:00, 484.06s/it, positive=0.93, d_acc=0.383, group_s=488]demo groups: 100%|██████████| 6/6 [52:47<00:00, 527.89s/it, positive=0.93, d_acc=0.383, group_s=488]
+finished in 52.9 min
+
+summary:
+  tasks: 20
+  episodes: 160
+  valid_edit_rate: 1.0
+  positive_reward_share: 0.925
+  mean_accuracy_change: 0.3830104166666667
+  mean_best_accuracy_change_per_task: 0.52575
+  tasks_with_a_positive_episode: 20
+  mean_tokens: 2529.45
+  mean_group_seconds: 487.6940194831521
+  by_layer: {14: {'episodes': 20, 'positive_share': 0.75, 'mean_reward': 0.11594971828007448, 'mean_accuracy_change': 0.23858333333333334}, 15: {'episodes': 20, 'positive_share': 0.95, 'mean_reward': 0.3741590996933907, 'mean_accuracy_change': 0.36241666666666666}, 16: {'episodes': 20, 'positive_share': 0.95, 'mean_reward': 0.4374272679017546, 'mean_accuracy_change': 0.38566666666666666}, 17: {'episodes': 20, 'positive_share': 1.0, 'mean_reward': 0.4788485338054985, 'mean_accuracy_change': 0.40458333333333335}, 18: {'episodes': 20, 'positive_share': 0.95, 'mean_reward': 0.4244487645754125, 'mean_accuracy_change': 0.41791666666666666}, 19: {'episodes': 20, 'positive_share': 0.9, 'mean_reward': 0.4054507270932275, 'mean_accuracy_change': 0.39075000000000004}, 20: {'episodes': 20, 'positive_share': 0.95, 'mean_reward': 0.4731878964650289, 'mean_accuracy_change': 0.43091666666666667}, 21: {'episodes': 20, 'positive_share': 0.95, 'mean_reward': 0.49901580116016947, 'mean_accuracy_change': 0.43324999999999997}}
+summary saved to results/evaluation/phase_c/qwen_scripted_down_proj_output_summary.json
+20 shared tasks; ± is a 95% interval over tasks (normal approximation)
+
+layer_output
+  accuracy_change: +0.366 ± 0.049
+  best_accuracy_change: +0.536 ± 0.054
+  valid_rate: +1.000 ± 0.000
+  success_rate: +0.844 ± 0.079
+  reward_of_valid_edits: +0.274 ± 0.139
+  relative_norm: +0.383 ± 0.024
+  edited_matrices: +1.000 ± 0.000
+  tool_calls: +4.000 ± 0.000
+  valid_code_rate: +1.000 ± 0.000
+layer_output_select
+  accuracy_change: +0.480 ± 0.063
+  best_accuracy_change: +0.480 ± 0.063
+  valid_rate: +1.000 ± 0.000
+  success_rate: +0.950 ± 0.098
+  reward_of_valid_edits: +0.514 ± 0.153
+  relative_norm: +0.456 ± 0.050
+  edited_matrices: +1.000 ± 0.000
+  tool_calls: +4.000 ± 0.000
+  valid_code_rate: +1.000 ± 0.000
+down_proj_output
+  accuracy_change: +0.383 ± 0.049
+  best_accuracy_change: +0.526 ± 0.055
+  valid_rate: +1.000 ± 0.000
+  success_rate: +0.925 ± 0.076
+  reward_of_valid_edits: +0.401 ± 0.089
+  relative_norm: +0.344 ± 0.023
+  edited_matrices: +1.000 ± 0.000
+  tool_calls: +4.000 ± 0.000
+  valid_code_rate: +0.998 ± 0.003
+down_proj_output_select
+  accuracy_change: +0.457 ± 0.062
+  best_accuracy_change: +0.457 ± 0.062
+  valid_rate: +1.000 ± 0.000
+  success_rate: +0.950 ± 0.098
+  reward_of_valid_edits: +0.521 ± 0.160
+  relative_norm: +0.458 ± 0.056
+  edited_matrices: +1.000 ± 0.000
+  tool_calls: +4.000 ± 0.000
+  valid_code_rate: +1.000 ± 0.000
+
+layer_output_select minus layer_output, paired by task
+  accuracy_change: +0.114 ± 0.034
+  best_accuracy_change: -0.056 ± 0.025
+  success_rate: +0.106 ± 0.062
+
+down_proj_output minus layer_output, paired by task
+  accuracy_change: +0.017 ± 0.013
+  best_accuracy_change: -0.011 ± 0.014
+  success_rate: +0.081 ± 0.054
+
+down_proj_output_select minus layer_output, paired by task
+  accuracy_change: +0.091 ± 0.032
+  best_accuracy_change: -0.079 ± 0.032
+  success_rate: +0.106 ± 0.062
+
+saved to results/analysis/phase_c_qwen_scale.json

@@ -1,0 +1,102 @@
+2026-12-17 20:42:42  start gemma scripted recipe, layer_output
+Loading weights:   0%|          | 0/340 [00:00<?, ?it/s]Loading weights:   0%|          | 1/340 [00:00<00:42,  7.96it/s]Loading weights:  36%|███▌      | 122/340 [00:00<00:00, 643.04it/s]Loading weights:  59%|█████▊    | 199/340 [00:00<00:00, 696.07it/s]Loading weights:  81%|████████▏ | 277/340 [00:00<00:00, 714.41it/s]Loading weights: 100%|██████████| 340/340 [00:00<00:00, 666.24it/s]
+gemma-3-1b loaded on mps in float32 (2 s)
+kernel ready on 127.0.0.1:6000
+demo groups:   0%|          | 0/20 [00:00<?, ?it/s]demo groups:   0%|          | 0/20 [03:30<?, ?it/s, positive=0.38, d_acc=-0.225, group_s=211]demo groups:   5%|▌         | 1/20 [03:30<1:06:42, 210.64s/it, positive=0.38, d_acc=-0.225, group_s=211]demo groups:   5%|▌         | 1/20 [07:05<1:06:42, 210.64s/it, positive=0.31, d_acc=-0.206, group_s=213]demo groups:  10%|█         | 2/20 [07:05<1:03:56, 213.14s/it, positive=0.31, d_acc=-0.206, group_s=213]demo groups:  10%|█         | 2/20 [13:25<1:03:56, 213.14s/it, positive=0.42, d_acc=-0.147, group_s=268]demo groups:  15%|█▌        | 3/20 [13:25<1:21:57, 289.29s/it, positive=0.42, d_acc=-0.147, group_s=268]demo groups:  15%|█▌        | 3/20 [19:28<1:21:57, 289.29s/it, positive=0.50, d_acc=-0.111, group_s=292]demo groups:  20%|██        | 4/20 [19:28<1:24:52, 318.28s/it, positive=0.50, d_acc=-0.111, group_s=292]demo groups:  20%|██        | 4/20 [22:16<1:24:52, 318.28s/it, positive=0.40, d_acc=-0.153, group_s=267]demo groups:  25%|██▌       | 5/20 [22:16<1:06:02, 264.18s/it, positive=0.40, d_acc=-0.153, group_s=267]demo groups:  25%|██▌       | 5/20 [25:22<1:06:02, 264.18s/it, positive=0.38, d_acc=-0.144, group_s=254]demo groups:  30%|███       | 6/20 [25:22<55:26, 237.64s/it, positive=0.38, d_acc=-0.144, group_s=254]  demo groups:  30%|███       | 6/20 [29:16<55:26, 237.64s/it, positive=0.39, d_acc=-0.153, group_s=251]demo groups:  35%|███▌      | 7/20 [29:16<51:12, 236.31s/it, positive=0.39, d_acc=-0.153, group_s=251]demo groups:  35%|███▌      | 7/20 [33:14<51:12, 236.31s/it, positive=0.41, d_acc=-0.153, group_s=249]demo groups:  40%|████      | 8/20 [33:14<47:24, 237.00s/it, positive=0.41, d_acc=-0.153, group_s=249]demo groups:  40%|████      | 8/20 [37:48<47:24, 237.00s/it, positive=0.43, d_acc=-0.123, group_s=252]demo groups:  45%|████▌     | 9/20 [37:48<45:35, 248.69s/it, positive=0.43, d_acc=-0.123, group_s=252]demo groups:  45%|████▌     | 9/20 [46:09<45:35, 248.69s/it, positive=0.45, d_acc=-0.116, group_s=277]demo groups:  50%|█████     | 10/20 [46:09<54:23, 326.33s/it, positive=0.45, d_acc=-0.116, group_s=277]demo groups:  50%|█████     | 10/20 [50:27<54:23, 326.33s/it, positive=0.47, d_acc=-0.098, group_s=275]demo groups:  55%|█████▌    | 11/20 [50:27<45:50, 305.58s/it, positive=0.47, d_acc=-0.098, group_s=275]demo groups:  55%|█████▌    | 11/20 [53:45<45:50, 305.58s/it, positive=0.46, d_acc=-0.100, group_s=269]demo groups:  60%|██████    | 12/20 [53:45<36:22, 272.82s/it, positive=0.46, d_acc=-0.100, group_s=269]demo groups:  60%|██████    | 12/20 [57:24<36:22, 272.82s/it, positive=0.46, d_acc=-0.077, group_s=265]demo groups:  65%|██████▌   | 13/20 [57:24<29:56, 256.62s/it, positive=0.46, d_acc=-0.077, group_s=265]demo groups:  65%|██████▌   | 13/20 [1:06:43<29:56, 256.62s/it, positive=0.46, d_acc=-0.080, group_s=286]demo groups:  70%|███████   | 14/20 [1:06:43<34:46, 347.70s/it, positive=0.46, d_acc=-0.080, group_s=286]demo groups:  70%|███████   | 14/20 [1:12:02<34:46, 347.70s/it, positive=0.43, d_acc=-0.082, group_s=288]demo groups:  75%|███████▌  | 15/20 [1:12:02<28:16, 339.20s/it, positive=0.43, d_acc=-0.082, group_s=288]demo groups:  75%|███████▌  | 15/20 [1:19:37<28:16, 339.20s/it, positive=0.43, d_acc=-0.075, group_s=299]demo groups:  80%|████████  | 16/20 [1:19:37<24:56, 374.16s/it, positive=0.43, d_acc=-0.075, group_s=299]demo groups:  80%|████████  | 16/20 [1:27:57<24:56, 374.16s/it, positive=0.46, d_acc=-0.061, group_s=310]demo groups:  85%|████████▌ | 17/20 [1:27:57<20:35, 411.76s/it, positive=0.46, d_acc=-0.061, group_s=310]demo groups:  85%|████████▌ | 17/20 [1:31:49<20:35, 411.76s/it, positive=0.45, d_acc=-0.057, group_s=306]demo groups:  90%|█████████ | 18/20 [1:31:49<11:55, 357.97s/it, positive=0.45, d_acc=-0.057, group_s=306]demo groups:  90%|█████████ | 18/20 [1:36:21<11:55, 357.97s/it, positive=0.48, d_acc=-0.039, group_s=304]demo groups:  95%|█████████▌| 19/20 [1:36:21<05:31, 331.90s/it, positive=0.48, d_acc=-0.039, group_s=304]demo groups:  95%|█████████▌| 19/20 [1:40:28<05:31, 331.90s/it, positive=0.49, d_acc=-0.027, group_s=301]demo groups: 100%|██████████| 20/20 [1:40:28<00:00, 306.63s/it, positive=0.49, d_acc=-0.027, group_s=301]demo groups: 100%|██████████| 20/20 [1:40:28<00:00, 301.44s/it, positive=0.49, d_acc=-0.027, group_s=301]
+finished in 100.5 min
+
+summary:
+  tasks: 20
+  episodes: 160
+  valid_edit_rate: 1.0
+  positive_reward_share: 0.4875
+  mean_accuracy_change: -0.026520833333333327
+  mean_best_accuracy_change_per_task: 0.29491666666666666
+  tasks_with_a_positive_episode: 19
+  mean_tokens: 2533.68125
+  mean_group_seconds: 301.43825288539995
+  by_layer: {14: {'episodes': 20, 'positive_share': 0.9, 'mean_reward': 2.618665319464368, 'mean_accuracy_change': 0.05191666666666668}, 15: {'episodes': 20, 'positive_share': 0.7, 'mean_reward': 1.7935377736355265, 'mean_accuracy_change': 0.1065}, 16: {'episodes': 20, 'positive_share': 0.15, 'mean_reward': -5.452092073805521, 'mean_accuracy_change': -0.1738333333333333}, 17: {'episodes': 20, 'positive_share': 0.75, 'mean_reward': 2.831955219007591, 'mean_accuracy_change': 0.09400000000000001}, 18: {'episodes': 20, 'positive_share': 0.6, 'mean_reward': -0.4966476963442526, 'mean_accuracy_change': -0.009833333333333324}, 19: {'episodes': 20, 'positive_share': 0.35, 'mean_reward': -2.256031388001002, 'mean_accuracy_change': -0.03008333333333333}, 20: {'episodes': 20, 'positive_share': 0.3, 'mean_reward': -3.056312318172785, 'mean_accuracy_change': -0.09633333333333333}, 21: {'episodes': 20, 'positive_share': 0.15, 'mean_reward': -5.209222235809588, 'mean_accuracy_change': -0.1545}}
+summary saved to results/evaluation/phase_c/gemma_scripted_layer_output_summary.json
+20 tasks written to results/evaluation/phase_c/gemma_scripted_layer_output_select.jsonl
+2026-12-17 22:23:17  done gemma scripted recipe, layer_output
+2026-12-17 22:23:17  start gemma scripted recipe, down_proj_output
+Loading weights:   0%|          | 0/340 [00:00<?, ?it/s]Loading weights:   0%|          | 1/340 [00:00<01:23,  4.06it/s]Loading weights:  21%|██        | 70/340 [00:00<00:01, 252.11it/s]Loading weights:  43%|████▎     | 146/340 [00:00<00:00, 425.12it/s]Loading weights:  64%|██████▍   | 219/340 [00:00<00:00, 523.62it/s]Loading weights:  85%|████████▌ | 290/340 [00:00<00:00, 581.34it/s]Loading weights: 100%|██████████| 340/340 [00:00<00:00, 476.57it/s]
+gemma-3-1b loaded on mps in float32 (2 s)
+kernel ready on 127.0.0.1:6000
+demo groups:   0%|          | 0/20 [00:00<?, ?it/s]demo groups:   0%|          | 0/20 [02:48<?, ?it/s, positive=0.88, d_acc=0.129, group_s=169]demo groups:   5%|▌         | 1/20 [02:48<53:26, 168.77s/it, positive=0.88, d_acc=0.129, group_s=169]demo groups:   5%|▌         | 1/20 [05:39<53:26, 168.77s/it, positive=0.88, d_acc=0.113, group_s=170]demo groups:  10%|█         | 2/20 [05:39<51:01, 170.06s/it, positive=0.88, d_acc=0.113, group_s=170]demo groups:  10%|█         | 2/20 [11:15<51:01, 170.06s/it, positive=0.92, d_acc=0.163, group_s=225]demo groups:  15%|█▌        | 3/20 [11:15<1:09:37, 245.75s/it, positive=0.92, d_acc=0.163, group_s=225]demo groups:  15%|█▌        | 3/20 [16:52<1:09:37, 245.75s/it, positive=0.94, d_acc=0.174, group_s=253]demo groups:  20%|██        | 4/20 [16:52<1:15:07, 281.72s/it, positive=0.94, d_acc=0.174, group_s=253]demo groups:  20%|██        | 4/20 [19:16<1:15:07, 281.72s/it, positive=0.95, d_acc=0.159, group_s=231]demo groups:  25%|██▌       | 5/20 [19:16<58:02, 232.17s/it, positive=0.95, d_acc=0.159, group_s=231]  demo groups:  25%|██▌       | 5/20 [22:07<58:02, 232.17s/it, positive=0.96, d_acc=0.186, group_s=221]demo groups:  30%|███       | 6/20 [22:07<49:15, 211.13s/it, positive=0.96, d_acc=0.186, group_s=221]demo groups:  30%|███       | 6/20 [25:00<49:15, 211.13s/it, positive=0.96, d_acc=0.196, group_s=214]demo groups:  35%|███▌      | 7/20 [25:00<43:03, 198.76s/it, positive=0.96, d_acc=0.196, group_s=214]demo groups:  35%|███▌      | 7/20 [27:36<43:03, 198.76s/it, positive=0.97, d_acc=0.241, group_s=207]demo groups:  40%|████      | 8/20 [27:36<37:03, 185.30s/it, positive=0.97, d_acc=0.241, group_s=207]demo groups:  40%|████      | 8/20 [30:53<37:03, 185.30s/it, positive=0.97, d_acc=0.264, group_s=206]demo groups:  45%|████▌     | 9/20 [30:53<34:36, 188.81s/it, positive=0.97, d_acc=0.264, group_s=206]demo groups:  45%|████▌     | 9/20 [37:03<34:36, 188.81s/it, positive=0.97, d_acc=0.263, group_s=222]demo groups:  50%|█████     | 10/20 [37:03<40:47, 244.75s/it, positive=0.97, d_acc=0.263, group_s=222]demo groups:  50%|█████     | 10/20 [40:58<40:47, 244.75s/it, positive=0.98, d_acc=0.282, group_s=223]demo groups:  55%|█████▌    | 11/20 [40:58<36:15, 241.73s/it, positive=0.98, d_acc=0.282, group_s=223]demo groups:  55%|█████▌    | 11/20 [43:56<36:15, 241.73s/it, positive=0.98, d_acc=0.285, group_s=220]demo groups:  60%|██████    | 12/20 [43:56<29:38, 222.30s/it, positive=0.98, d_acc=0.285, group_s=220]demo groups:  60%|██████    | 12/20 [47:25<29:38, 222.30s/it, positive=0.98, d_acc=0.307, group_s=219]demo groups:  65%|██████▌   | 13/20 [47:25<25:29, 218.48s/it, positive=0.98, d_acc=0.307, group_s=219]demo groups:  65%|██████▌   | 13/20 [54:14<25:29, 218.48s/it, positive=0.98, d_acc=0.296, group_s=232]demo groups:  70%|███████   | 14/20 [54:14<27:35, 275.85s/it, positive=0.98, d_acc=0.296, group_s=232]demo groups:  70%|███████   | 14/20 [58:04<27:35, 275.85s/it, positive=0.98, d_acc=0.294, group_s=232]demo groups:  75%|███████▌  | 15/20 [58:04<21:50, 262.01s/it, positive=0.98, d_acc=0.294, group_s=232]demo groups:  75%|███████▌  | 15/20 [1:03:56<21:50, 262.01s/it, positive=0.98, d_acc=0.304, group_s=240]demo groups:  80%|████████  | 16/20 [1:03:56<19:16, 289.15s/it, positive=0.98, d_acc=0.304, group_s=240]demo groups:  80%|████████  | 16/20 [1:10:40<19:16, 289.15s/it, positive=0.99, d_acc=0.317, group_s=249]demo groups:  85%|████████▌ | 17/20 [1:10:40<16:11, 323.81s/it, positive=0.99, d_acc=0.317, group_s=249]demo groups:  85%|████████▌ | 17/20 [1:14:10<16:11, 323.81s/it, positive=0.99, d_acc=0.310, group_s=247]demo groups:  90%|█████████ | 18/20 [1:14:10<09:38, 289.46s/it, positive=0.99, d_acc=0.310, group_s=247]demo groups:  90%|█████████ | 18/20 [1:18:36<09:38, 289.46s/it, positive=0.99, d_acc=0.326, group_s=248]demo groups:  95%|█████████▌| 19/20 [1:18:36<04:42, 282.45s/it, positive=0.99, d_acc=0.326, group_s=248]demo groups:  95%|█████████▌| 19/20 [1:21:53<04:42, 282.45s/it, positive=0.99, d_acc=0.339, group_s=246]demo groups: 100%|██████████| 20/20 [1:21:53<00:00, 256.90s/it, positive=0.99, d_acc=0.339, group_s=246]demo groups: 100%|██████████| 20/20 [1:21:53<00:00, 245.68s/it, positive=0.99, d_acc=0.339, group_s=246]
+finished in 82.0 min
+
+summary:
+  tasks: 20
+  episodes: 160
+  valid_edit_rate: 1.0
+  positive_reward_share: 0.9875
+  mean_accuracy_change: 0.33907291666666667
+  mean_best_accuracy_change_per_task: 0.54775
+  tasks_with_a_positive_episode: 20
+  mean_tokens: 2543.2
+  mean_group_seconds: 245.6810272062503
+  by_layer: {14: {'episodes': 20, 'positive_share': 1.0, 'mean_reward': 2.4603834330893832, 'mean_accuracy_change': 0.08591666666666667}, 15: {'episodes': 20, 'positive_share': 1.0, 'mean_reward': 2.4398448762168226, 'mean_accuracy_change': 0.15883333333333333}, 16: {'episodes': 20, 'positive_share': 1.0, 'mean_reward': 4.980596416495958, 'mean_accuracy_change': 0.49075}, 17: {'episodes': 20, 'positive_share': 1.0, 'mean_reward': 4.5374966925341065, 'mean_accuracy_change': 0.42258333333333337}, 18: {'episodes': 20, 'positive_share': 0.9, 'mean_reward': 3.6199778052941576, 'mean_accuracy_change': 0.41733333333333333}, 19: {'episodes': 20, 'positive_share': 1.0, 'mean_reward': 3.8686466974309495, 'mean_accuracy_change': 0.39716666666666667}, 20: {'episodes': 20, 'positive_share': 1.0, 'mean_reward': 3.9724614040893864, 'mean_accuracy_change': 0.40725}, 21: {'episodes': 20, 'positive_share': 1.0, 'mean_reward': 3.5499710493760808, 'mean_accuracy_change': 0.33275}}
+summary saved to results/evaluation/phase_c/gemma_scripted_down_proj_output_summary.json
+20 tasks written to results/evaluation/phase_c/gemma_scripted_down_proj_output_select.jsonl
+2026-12-17 23:45:17  done gemma scripted recipe, down_proj_output
+20 shared tasks; ± is a 95% interval over tasks (normal approximation)
+
+layer_output
+  accuracy_change: -0.027 ± 0.072
+  best_accuracy_change: +0.295 ± 0.084
+  valid_rate: +1.000 ± 0.000
+  success_rate: +0.487 ± 0.106
+  reward_of_valid_edits: -1.153 ± 1.355
+  relative_norm: +688.598 ± 145.274
+  edited_matrices: +1.000 ± 0.000
+  tool_calls: +4.000 ± 0.000
+  valid_code_rate: +1.000 ± 0.000
+layer_output_select
+  accuracy_change: +0.135 ± 0.127
+  best_accuracy_change: +0.135 ± 0.127
+  valid_rate: +1.000 ± 0.000
+  success_rate: +0.900 ± 0.135
+  reward_of_valid_edits: +3.150 ± 1.432
+  relative_norm: +661.004 ± 350.946
+  edited_matrices: +1.000 ± 0.000
+  tool_calls: +4.000 ± 0.000
+  valid_code_rate: +1.000 ± 0.000
+down_proj_output
+  accuracy_change: +0.339 ± 0.076
+  best_accuracy_change: +0.548 ± 0.076
+  valid_rate: +1.000 ± 0.000
+  success_rate: +0.988 ± 0.017
+  reward_of_valid_edits: +3.679 ± 0.826
+  relative_norm: +0.265 ± 0.042
+  edited_matrices: +1.000 ± 0.000
+  tool_calls: +4.000 ± 0.000
+  valid_code_rate: +1.000 ± 0.000
+down_proj_output_select
+  accuracy_change: +0.468 ± 0.113
+  best_accuracy_change: +0.468 ± 0.113
+  valid_rate: +1.000 ± 0.000
+  success_rate: +1.000 ± 0.000
+  reward_of_valid_edits: +4.593 ± 1.130
+  relative_norm: +0.200 ± 0.041
+  edited_matrices: +1.000 ± 0.000
+  tool_calls: +4.000 ± 0.000
+  valid_code_rate: +1.000 ± 0.000
+
+layer_output_select minus layer_output, paired by task
+  accuracy_change: +0.161 ± 0.093
+  best_accuracy_change: -0.160 ± 0.085
+  success_rate: +0.412 ± 0.122
+
+down_proj_output minus layer_output, paired by task
+  accuracy_change: +0.366 ± 0.047
+  best_accuracy_change: +0.253 ± 0.043
+  success_rate: +0.500 ± 0.104
+
+down_proj_output_select minus layer_output, paired by task
+  accuracy_change: +0.495 ± 0.082
+  best_accuracy_change: +0.174 ± 0.095
+  success_rate: +0.512 ± 0.106
+
+saved to results/analysis/phase_c_gemma_scale.json
+2026-12-17 23:45:17  all phase C runs finished

@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PYTHON="${PYTHON:-.venv/bin/python}"
+export HF_DEACTIVATE_ASYNC_LOAD=1
 OUT=results/evaluation/phase_c
 LOG=artifacts/runs/phase_c.log
 mkdir -p "$OUT" "$(dirname "$LOG")"

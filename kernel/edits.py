@@ -60,6 +60,6 @@ def as_matrix(value, rows: int, label: str, device: torch.device) -> torch.Tenso
 
 
 def factor_rank(u: torch.Tensor, v: torch.Tensor) -> int:
-    _, r_u = torch.linalg.qr(u.double().cpu())
-    _, r_v = torch.linalg.qr(v.double().cpu())
+    _, r_u = torch.linalg.qr(u.cpu().double())
+    _, r_v = torch.linalg.qr(v.cpu().double())
     return int(torch.linalg.matrix_rank(r_u @ r_v.T))
