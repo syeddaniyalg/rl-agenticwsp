@@ -6,14 +6,14 @@ The first round of runs is complete: supervised warm-up, GRPO, and evaluation on
 
 | Claim | Evidence so far | Status |
 |---|---|---|
-| The editor learns to produce valid edits | Valid edits rose from 0% (untrained) to 90–99% | Supported |
-| Its edits improve the target on unseen tasks | ΔAcc +0.37 (CLINC150), +0.20 (TREC), +0.05 (AG News); the untrained editor gains nothing | Supported |
-| H1: the editor beats the recipe with a fixed rule | Equal to the recipe on a random layer; below the support-selected recipe on all four sets (by 0.04 to 0.21) | Refuted at Phase A strength |
-| H2: editing is competitive with in-context learning | ICL higher on CLINC150 and Gemma, lower on TREC, level on AG News | Mixed |
-| GRPO improves on the warm-up editor | Valid edits rise on every set; ΔAcc rises only on TREC (+0.036 ± 0.032) | Weak |
-| The editor is aware of weight space | Fails on Gemma; its edits are about 1,900 times too strong because of a fixed scale rule | Contradicted |
+| The editor learns to produce valid edits | Valid edits rose from 0% (untrained) to 93–98% for the GRPO editor on 50 tasks per set | Supported |
+| Its edits improve the target on unseen tasks | ΔAcc +0.42 (CLINC150), +0.21 (TREC), +0.05 (AG News) on 50 tasks per set; the untrained editor gains nothing | Supported |
+| H1: the editor beats the recipe with a fixed rule | With 4 edits per task chosen by few-shot loss on both sides, level with the recipe on CLINC150 (−0.012 ± 0.040) and TREC (−0.003 ± 0.022), below it on AG News (−0.039 ± 0.032), where the editor can fail on quoting and the recipe cannot. The Phase A gap came mostly from the recipe's larger number of edits | Not supported |
+| H2: editing is competitive with in-context learning | ICL level with the GRPO editor on CLINC150, below it on TREC, slightly above it on AG News; far above it on Gemma (Phase A) | Mixed |
+| GRPO improves on the warm-up editor | ΔAcc higher on CLINC150 (+0.044 ± 0.037) and TREC (+0.040 ± 0.020), level on AG News; level on all sets once the best of 4 episodes is chosen by few-shot loss. One training seed | Partly supported |
+| The editor is aware of weight space | Fails on Gemma; its edits are about 1,900 times too strong because of a fixed scale rule. With the scale taken from the `down_proj` output, the scripted recipe on Gemma rises from −0.03 to +0.34 (20 tasks, `results/analysis/phase_c_gemma_scale.json`); the editor has not been retrained with this rule yet | Contradicted; cause identified |
 
-The Phase A numbers are in the 2026-12-15 entry of [results/history.md](../../../../results/history.md). Before the H1 result is reported as final, Phase B must repeat it on 50 tasks and add a version of the support-selected rule with the same edit budget as the editor (for example, the best of 4 layers instead of 8).
+The Phase A numbers are in the 2026-12-15 entry and the Phase B numbers in the 2026-12-19 entry of [results/history.md](../../../../results/history.md). The Phase B intervals are 95% normal intervals. The paired bootstrap and Holm correction in the statistical rules are not implemented yet, so the AG News differences, which lie close to the edge of their intervals, may not hold after correction.
 
 ### First Behaviour Analysis
 

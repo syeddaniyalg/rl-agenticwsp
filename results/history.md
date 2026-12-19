@@ -6,6 +6,10 @@ A dated record of every result, newest first. New results are added at the top a
 
 | Date | Stage | Editor | Tasks | Episodes | Valid edits | Accuracy change | Mean reward |
 |---|---|---|---|---|---|---|---|
+| 2026-12-19 | Phase B, AG News | GRPO | 50 test | 200 | 94.0% | +0.05 | n/a |
+| 2026-12-19 | Phase B, TREC | GRPO | 50 test | 200 | 93.0% | +0.21 | n/a |
+| 2026-12-19 | Phase B, CLINC150 | GRPO | 50 test | 200 | 97.5% | +0.42 | n/a |
+| 2026-12-19 | Phase B, CLINC150 | Scripted recipe, layer selected from 14, 16, 18, 20 (no editor) | 50 test | 50 | 100% | +0.49 | n/a |
 | 2026-12-15 | Phase A, CLINC150 | Untrained | 20 meta-test | 80 | 2.5% | −0.00 | n/a |
 | 2026-12-15 | Phase A, CLINC150 | Scripted recipe, support-selected layer (no editor) | 20 meta-test | 20 | 100% | +0.48 | n/a |
 | 2026-12-15 | Phase A, CLINC150 | In-context learning (no editor) | 20 meta-test | 20 | n/a | +0.50 | n/a |
@@ -30,6 +34,56 @@ A dated record of every result, newest first. New results are added at the top a
 | 2026-12-05 | Untrained editor baseline | Untrained | 1 meta-train | 8 | 0% | 0 | n/a |
 
 Accuracy change is the accuracy of the edited target on the held-out examples minus the accuracy of the unedited target, on a scale from 0 to 1.
+
+## 2026-12-19: Phase B, 50 Tasks per Set [analysis/phase_b_clinc.json, analysis/phase_b_trec.json, analysis/phase_b_ag_news.json, analysis/phase_b_*_equal_budget.json]
+
+- **Setup.** Every Phase A method except the untrained editor and Gemma, on 50 tasks of `clinc150_test`, `trec_test` and `ag_news_test` with Qwen3.5-0.8B, as planned in Phase B of the [experiment program](../notes/.notes/plan/experiments/README.md). CLINC150 uses the separate test split, so all 50 tasks are new. On TREC and AG News the first 20 tasks are the Phase A tasks and 30 are new. Two comparisons with an equal budget of 4 edits per task were added, both chosen by the lowest loss on the task's few-shot examples:
+  - **Scripted recipe, 4 layers:** the support-selected recipe restricted to layers 14, 16, 18 and 20.
+  - **Editor, own 4 episodes:** the editor's 4 episodes of a task, of which the valid one with the lowest few-shot loss is kept.
+- **Intervals.** ± is a 95% normal interval over the 50 tasks, and invalid episodes count as 0. The paired bootstrap and the Holm correction required by the statistical rules are not implemented yet, so a difference near the edge of its interval may not hold after correction.
+- **Accuracy change.**
+
+| Method | CLINC150 | TREC | AG News |
+|---|---|---|---|
+| Warm-up editor | +0.374 ± 0.037 | +0.174 ± 0.027 | +0.033 ± 0.018 |
+| GRPO editor | +0.419 ± 0.044 | +0.214 ± 0.026 | +0.046 ± 0.027 |
+| Warm-up editor, own 4 episodes | +0.477 ± 0.037 | +0.260 ± 0.031 | +0.082 ± 0.029 |
+| GRPO editor, own 4 episodes | +0.473 ± 0.039 | +0.264 ± 0.027 | +0.089 ± 0.033 |
+| Scripted recipe, random layer | +0.385 ± 0.032 | +0.207 ± 0.024 | +0.059 ± 0.021 |
+| Scripted recipe, selected from 4 layers | +0.486 ± 0.037 | +0.267 ± 0.028 | +0.128 ± 0.030 |
+| Scripted recipe, selected from 8 layers | +0.505 ± 0.034 | +0.266 ± 0.024 | +0.142 ± 0.030 |
+| In-context learning | +0.473 ± 0.042 | +0.158 ± 0.024 | +0.077 ± 0.020 |
+| LoRA, 24 layers | +0.496 ± 0.035 | +0.198 ± 0.027 | +0.097 ± 0.028 |
+| LoRA, layer 18 only | +0.514 ± 0.031 | +0.220 ± 0.023 | +0.108 ± 0.023 |
+
+- **Valid edits.** GRPO editor 97.5%, 93.0% and 94.0%; warm-up editor 96.5%, 84.5% and 73.5% (CLINC150, TREC, AG News). The scripted recipe and the LoRA references are always valid.
+- **Paired differences, method minus GRPO editor.**
+
+| Method | CLINC150 | TREC | AG News |
+|---|---|---|---|
+| Warm-up editor | −0.044 ± 0.037 | −0.040 ± 0.020 | −0.014 ± 0.023 |
+| Scripted recipe, random layer | −0.033 ± 0.028 | −0.007 ± 0.017 | +0.013 ± 0.020 |
+| Scripted recipe, selected from 8 layers | +0.086 ± 0.045 | +0.053 ± 0.021 | +0.095 ± 0.031 |
+| In-context learning | +0.055 ± 0.058 | −0.055 ± 0.027 | +0.031 ± 0.028 |
+| LoRA, 24 layers | +0.078 ± 0.048 | −0.016 ± 0.028 | +0.050 ± 0.030 |
+| LoRA, layer 18 only | +0.095 ± 0.049 | +0.007 ± 0.027 | +0.061 ± 0.027 |
+
+- **Paired differences at an equal budget, method minus GRPO editor with its own 4 episodes.**
+
+| Method | CLINC150 | TREC | AG News |
+|---|---|---|---|
+| Scripted recipe, selected from 4 layers | +0.012 ± 0.040 | +0.003 ± 0.022 | +0.039 ± 0.032 |
+| Warm-up editor, own 4 episodes | +0.004 ± 0.042 | −0.004 ± 0.022 | −0.007 ± 0.040 |
+| Scripted recipe, selected from 8 layers | +0.031 ± 0.036 | +0.003 ± 0.018 | +0.053 ± 0.036 |
+
+- **Reading.**
+  - **H1.** The gap between the editor and the support-selected recipe in Phase A comes mostly from selection over several edits. When both choose among 4 edits by the same rule, the editor and the recipe are level on CLINC150 and TREC. On AG News the recipe stays above the editor (+0.039 ± 0.032). The Phase A caution applies here: the recipe writes the texts with `repr` and cannot fail on quoting, while 6% of the GRPO editor's AG News episodes are invalid. The editor does not beat the recipe on any set, so H1 is not supported.
+  - **Selection.** Choosing among the editor's own 4 episodes by few-shot loss adds +0.043 to +0.055 on every set, and every interval excludes 0.
+  - **H3.** GRPO is above the warm-up editor on CLINC150 and TREC, with intervals that exclude 0, and level on AG News. After selection among 4 episodes the two editors are level on all sets. This is a single training seed.
+  - **Random layer.** The GRPO editor is above the recipe on a random layer on CLINC150 (+0.033 ± 0.028) and level on TREC and AG News. Phase A, with 20 tasks, found it level on all sets.
+  - **H2.** In-context learning is level with the GRPO editor on CLINC150, below it on TREC, and slightly above it on AG News. H2 remains mixed.
+  - **LoRA.** LoRA on layer 18 alone is above the GRPO editor on CLINC150 and AG News and level on TREC, as in Phase A.
+- **Run notes.** The run took from 2026-12-16 to 2026-12-19. The runner stopped without an error three times, each time when the remote terminal it had been started from was closed, and was resumed with `run_phase_b.ps1 -From`. From 2026-12-19 it ran as a Windows scheduled task and was not interrupted again. The TREC GRPO and AG News warm-up editor steps each failed once with exit code 1 and finished on the second attempt. The cause was not recorded. Finished tasks are kept on resume, so each interruption repeated at most the task in progress.
 
 ## 2026-12-15: Phase A Baselines [analysis/phase_a_clinc.json, analysis/phase_a_trec.json, analysis/phase_a_ag_news.json, analysis/phase_a_gemma.json]
 
