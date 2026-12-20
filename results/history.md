@@ -6,10 +6,16 @@ A dated record of every result, newest first. New results are added at the top a
 
 | Date | Stage | Editor | Tasks | Episodes | Valid edits | Accuracy change | Mean reward |
 |---|---|---|---|---|---|---|---|
+| 2026-12-20 | Phase C, Gemma 3 1B transfer | GRPO, `down_proj` scale | 50 test | 200 | 95.0% | +0.33 | n/a |
+| 2026-12-20 | Phase C, CLINC150 | GRPO, `down_proj` scale | 50 test | 200 | 96.5% | +0.43 | n/a |
+| 2026-12-20 | Phase C, GRPO training, 60 steps | Warm-up, then GRPO, `down_proj` scale | 120 meta-train | 960 | 97.9% | +0.46 | 0.52 (clipped) |
+| 2026-12-19 | Phase C, supervised warm-up | Trained on 398 demonstrations, `down_proj` scale | 200 | n/a | n/a | n/a | n/a |
+| 2026-12-19 | Phase C, scripted demonstrations | Hand-written policy, `down_proj` scale | 200 meta-train | 1,600 | 100% | +0.43 | n/a |
 | 2026-12-19 | Phase B, AG News | GRPO | 50 test | 200 | 94.0% | +0.05 | n/a |
 | 2026-12-19 | Phase B, TREC | GRPO | 50 test | 200 | 93.0% | +0.21 | n/a |
 | 2026-12-19 | Phase B, CLINC150 | GRPO | 50 test | 200 | 97.5% | +0.42 | n/a |
 | 2026-12-19 | Phase B, CLINC150 | Scripted recipe, layer selected from 14, 16, 18, 20 (no editor) | 50 test | 50 | 100% | +0.49 | n/a |
+| 2026-12-18 | Phase C, Gemma 3 1B | Scripted recipe, `down_proj` scale, random layer (no editor) | 20 meta-test | 160 | 100% | +0.34 | n/a |
 | 2026-12-15 | Phase A, CLINC150 | Untrained | 20 meta-test | 80 | 2.5% | −0.00 | n/a |
 | 2026-12-15 | Phase A, CLINC150 | Scripted recipe, support-selected layer (no editor) | 20 meta-test | 20 | 100% | +0.48 | n/a |
 | 2026-12-15 | Phase A, CLINC150 | In-context learning (no editor) | 20 meta-test | 20 | n/a | +0.50 | n/a |
@@ -34,6 +40,46 @@ A dated record of every result, newest first. New results are added at the top a
 | 2026-12-05 | Untrained editor baseline | Untrained | 1 meta-train | 8 | 0% | 0 | n/a |
 
 Accuracy change is the accuracy of the edited target on the held-out examples minus the accuracy of the unedited target, on a scale from 0 to 1.
+
+## 2026-12-20: Phase C, Editor Retrained with the Corrected Scale Rule [analysis/phase_c_gemma_editor.json, analysis/phase_c_qwen_editor.json, warmup_down_proj/, grpo_down_proj/]
+
+- **Setup.** The scale rule found in the 2026-12-18 entry was applied to the whole training pipeline, with every other setting unchanged (seed 42, configs `warmup_down_proj.yaml` and `grpo_down_proj.yaml`):
+  - **Demonstrations.** The scripted recipe with the `down_proj` scale on the same 200 warm-up tasks and layers 14 to 21: 1,600 episodes, 100% valid, 98.2% with positive reward, mean accuracy change +0.43 (the old demonstrations: 90.2% positive, +0.40).
+  - **Warm-up.** 358 training and 40 validation demonstrations. Validation loss fell from 0.968 to 0.0096 in 35 minutes.
+  - **GRPO.** 60 steps, as in the first run, starting from the new warm-up adapter. Mean clipped reward 0.52, valid edits 97.9%, accuracy change of valid edits +0.46. The KL to the warm-up adapter stayed below 0.045 at every step. The run took 8.8 hours of training time.
+  - **Evaluation.** Both new editors on 50 tasks of `clinc150_test`, 4 episodes per task, with Qwen3.5-0.8B and with Gemma 3 1B. The editors were trained on Qwen only.
+- **Intervals.** ± is a 95% normal interval over the 50 tasks, and invalid episodes count as 0. Bootstrap and Holm correction are not implemented yet.
+- **Gemma 3 1B, accuracy change.**
+
+| Method | Accuracy change | Valid edits |
+|---|---|---|
+| Warm-up editor, `down_proj` scale | +0.312 ± 0.042 | 94.5% |
+| GRPO editor, `down_proj` scale | +0.330 ± 0.047 | 95.0% |
+| GRPO editor, `down_proj` scale, own 4 episodes | +0.402 ± 0.045 | 100% |
+
+- **Gemma, paired differences, method minus the new GRPO editor.** Warm-up editor −0.018 ± 0.029; GRPO editor with its own 4 episodes +0.072 ± 0.027.
+- **Qwen3.5-0.8B, CLINC150 test.** The old methods are the Phase B results on the same 50 tasks.
+
+| Method | Accuracy change | Paired, method minus new GRPO editor |
+|---|---|---|
+| GRPO editor, `down_proj` scale | +0.434 ± 0.038 | |
+| Warm-up editor, `down_proj` scale | +0.414 ± 0.034 | −0.019 ± 0.031 |
+| GRPO editor, `down_proj` scale, own 4 episodes | +0.488 ± 0.036 | +0.055 ± 0.020 |
+| GRPO editor, old scale | +0.419 ± 0.044 | −0.015 ± 0.043 |
+| Warm-up editor, old scale | +0.374 ± 0.037 | −0.059 ± 0.030 |
+| GRPO editor, old scale, own 4 episodes | +0.473 ± 0.039 | +0.040 ± 0.044 |
+| Scripted recipe, selected from 8 layers | +0.505 ± 0.034 | +0.071 ± 0.031 |
+| In-context learning | +0.473 ± 0.042 | +0.040 ± 0.050 |
+| LoRA, 24 layers | +0.496 ± 0.035 | +0.063 ± 0.045 |
+
+- **Reading.**
+  - **H5.** With the corrected scale rule, the editor improves Gemma 3 1B by +0.33 without any training on Gemma. With the old rule it reached −0.07 (2026-12-10 entry). The two numbers come from different task sets (20 meta-test tasks before, 50 test tasks now), so their difference is not a paired result.
+  - **H5b.** The transfer failure was caused by the scale rule. Correcting it in the recipe alone (2026-12-18 entry) and in the trained editor both turn a loss on Gemma into a clear gain.
+  - **Cost on Qwen.** None. The new GRPO editor is level with the old one (+0.015 ± 0.043 in favour of the new one), and the new warm-up editor is above the old one (+0.040).
+  - **H3.** The new GRPO editor is level with its own warm-up editor on Qwen (+0.019 ± 0.031) and on Gemma (+0.018 ± 0.029). With the old scale rule, GRPO was above warm-up on CLINC150 in Phase B. The GRPO gain therefore does not hold up across the two training runs.
+  - **Selection.** Choosing among the editor's own 4 episodes by few-shot loss adds +0.055 on Qwen and +0.072 on Gemma, as it did for the old editor.
+  - **Baselines.** On Qwen, the support-selected recipe and LoRA-24 remain above the new GRPO editor, and in-context learning is level with it, as in Phase B.
+- **Run notes.** Run by `scripts/run_phase_c_pc.ps1` as a Windows scheduled task, from 2026-12-19 19:59 to 2026-12-20 20:49. It was stopped by hand after the second GRPO step and resumed from the checkpoint. The Gemma scripted recipe, in-context learning and LoRA baselines on the same 50 test tasks were planned for the Mac and are not part of this entry, so the Gemma comparison covers the editors only.
 
 ## 2026-12-19: Phase B, 50 Tasks per Set [analysis/phase_b_clinc.json, analysis/phase_b_trec.json, analysis/phase_b_ag_news.json, analysis/phase_b_*_equal_budget.json]
 
@@ -84,6 +130,20 @@ Accuracy change is the accuracy of the edited target on the held-out examples mi
   - **H2.** In-context learning is level with the GRPO editor on CLINC150, below it on TREC, and slightly above it on AG News. H2 remains mixed.
   - **LoRA.** LoRA on layer 18 alone is above the GRPO editor on CLINC150 and AG News and level on TREC, as in Phase A.
 - **Run notes.** The run took from 2026-12-16 to 2026-12-19. The runner stopped without an error three times, each time when the remote terminal it had been started from was closed, and was resumed with `run_phase_b.ps1 -From`. From 2026-12-19 it ran as a Windows scheduled task and was not interrupted again. The TREC GRPO and AG News warm-up editor steps each failed once with exit code 1 and finished on the second attempt. The cause was not recorded. Finished tasks are kept on resume, so each interruption repeated at most the task in progress.
+
+## 2026-12-18: Phase C, Scale Rule of the Scripted Recipe [analysis/phase_c_gemma_scale.json, analysis/phase_c_qwen_scale.json]
+
+- **Setup.** The scripted recipe on the 20 CLINC150 meta-test tasks, with Gemma 3 1B and Qwen3.5-0.8B, once with the old scale rule (the norm of the layer output) and once with the new rule (the norm of the `down_proj` output). Each task runs on layers 14 to 21, and the support-selected version keeps the layer with the lowest few-shot loss. Run on the Mac mini by `scripts/run_phase_c_mac.sh`.
+- **Accuracy change** (± is a 95% normal interval over the 20 tasks; paired differences are against the old rule on a random layer).
+
+| Method | Gemma 3 1B | Paired | Qwen3.5-0.8B | Paired |
+|---|---|---|---|---|
+| Old rule, random layer | −0.027 ± 0.072 | | +0.366 ± 0.049 | |
+| Old rule, support-selected | +0.135 ± 0.127 | +0.161 ± 0.093 | +0.480 ± 0.063 | +0.114 ± 0.034 |
+| New rule, random layer | +0.339 ± 0.076 | +0.366 ± 0.047 | +0.383 ± 0.049 | +0.017 ± 0.013 |
+| New rule, support-selected | +0.468 ± 0.113 | +0.495 ± 0.082 | +0.457 ± 0.062 | +0.091 ± 0.032 |
+
+- **Reading.** On Gemma the new rule turns the recipe from a small loss into a gain of +0.34 on a random layer. On Qwen it changes little (+0.017 ± 0.013 on a random layer). The new rule was therefore used to retrain the editor (2026-12-20 entry).
 
 ## 2026-12-15: Phase A Baselines [analysis/phase_a_clinc.json, analysis/phase_a_trec.json, analysis/phase_a_ag_news.json, analysis/phase_a_gemma.json]
 
