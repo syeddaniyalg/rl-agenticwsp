@@ -1,0 +1,17 @@
+kernel_config: configs/kernel_gemma.yaml
+tasks_config: configs/tasks.yaml
+task_set: clinc150_test
+general_source: ag_news
+general_texts: 64
+general_tokens: 128
+unrelated_set: trec_test
+unrelated_tasks: 8
+loss_tolerance: 0.01
+methods:
+  grpo_down_proj:
+    records: results/evaluation/phase_c/gemma50_grpo_down_proj_select.jsonl
+  scripted_select:
+    records: results/evaluation/phase_c/gemma50_scripted_down_proj_output_select.jsonl
+  lora_all:
+    records: results/evaluation/phase_c/gemma50_reference_lora.jsonl
+    lora_config: configs/reference_lora_gemma.yaml

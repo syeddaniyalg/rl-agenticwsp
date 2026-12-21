@@ -5,7 +5,15 @@ import statistics
 import sys
 from pathlib import Path
 
+from tqdm import tqdm
+
+from common.seed import make_rng
+
 Z_95 = 1.96
+RESAMPLES = 10_000
+ALPHA = 0.05
+PAIRED_KEYS = ("accuracy_change", "best_accuracy_change", "success_rate")
+PRIMARY_KEY = "accuracy_change"
 
 
 def parse_args() -> argparse.Namespace:
@@ -54,14 +62,71 @@ def summarize(per_task: dict[str, dict], tasks: list[str]) -> dict:
     return {key: mean_interval([per_task[task][key] for task in tasks]) for key in next(iter(per_task.values()))}
 
 
-def paired(reference: dict[str, dict], other: dict[str, dict], tasks: list[str], key: str) -> dict:
-    return mean_interval([other[task][key] - reference[task][key] for task in tasks])
+def bootstrap_means(values: list[float], *keys: object) -> list[float]:
+    rng = make_rng("bootstrap", *keys)
+    return sorted(statistics.fmean(rng.choices(values, k=len(values))) for _ in range(RESAMPLES))
+
+
+def percentile(ordered: list[float], fraction: float) -> float:
+    return ordered[min(len(ordered) - 1, max(0, round(fraction * (len(ordered) - 1))))]
+
+
+def bootstrap_p_value(means: list[float]) -> float:
+    below = sum(mean <= 0 for mean in means) + 1
+    above = sum(mean >= 0 for mean in means) + 1
+    return min(1.0, 2 * min(below, above) / (len(means) + 1))
+
+
+def paired(reference: dict[str, dict], other: dict[str, dict], tasks: list[str], key: str, name: str) -> dict:
+    differences = [other[task][key] - reference[task][key] for task in tasks]
+    means = bootstrap_means(differences, name, key)
+    return {
+        **mean_interval(differences),
+        "bootstrap_ci95": [percentile(means, ALPHA / 2), percentile(means, 1 - ALPHA / 2)],
+        "p_value": bootstrap_p_value(means),
+        "bootstrap_means": means,
+    }
+
+
+def holm(p_values: dict[str, float]) -> dict[str, float]:
+    order = sorted(p_values, key=p_values.get)
+    adjusted, running = {}, 0.0
+    for rank, name in enumerate(order):
+        running = max(running, min(1.0, (len(order) - rank) * p_values[name]))
+        adjusted[name] = running
+    return adjusted
+
+
+def holm_levels(p_values: dict[str, float]) -> dict[str, float]:
+    order = sorted(p_values, key=p_values.get)
+    return {name: ALPHA / (len(order) - rank) for rank, name in enumerate(order)}
+
+
+def add_holm(differences: dict[str, dict]) -> None:
+    primary = {name: difference[PRIMARY_KEY] for name, difference in differences.items()}
+    p_values = {name: value["p_value"] for name, value in primary.items()}
+    adjusted, levels = holm(p_values), holm_levels(p_values)
+    for name, value in primary.items():
+        means = value.pop("bootstrap_means")
+        value["p_holm"] = adjusted[name]
+        value["holm_ci"] = [percentile(means, levels[name] / 2), percentile(means, 1 - levels[name] / 2)]
+        value["significant"] = adjusted[name] < ALPHA
+    for difference in differences.values():
+        for value in difference.values():
+            value.pop("bootstrap_means", None)
 
 
 def show(value: dict) -> str:
     if value["mean"] is None:
         return "n/a"
-    return f"{value['mean']:+.3f}" + (f" ± {value['ci95']:.3f}" if value["ci95"] is not None else "")
+    text = f"{value['mean']:+.3f}" + (f" ± {value['ci95']:.3f}" if value["ci95"] is not None else "")
+    if "bootstrap_ci95" in value:
+        low, high = value["bootstrap_ci95"]
+        text += f", bootstrap [{low:+.3f}, {high:+.3f}], p {value['p_value']:.4f}"
+    if "p_holm" in value:
+        low, high = value["holm_ci"]
+        text += f", Holm p {value['p_holm']:.4f}, Holm interval [{low:+.3f}, {high:+.3f}]" + (" *" if value["significant"] else "")
+    return text
 
 
 def main() -> None:
@@ -80,9 +145,14 @@ def main() -> None:
         print(name)
         for key, value in report["methods"][name].items():
             print(f"  {key}: {show(value)}")
-    for name in list(per_task)[1:]:
-        difference = {key: paired(per_task[reference], per_task[name], tasks, key) for key in ("accuracy_change", "best_accuracy_change", "success_rate")}
-        report["paired_vs_" + reference][name] = difference
+    differences = report["paired_vs_" + reference]
+    others = list(per_task)[1:]
+    for name in tqdm(others, desc="paired bootstrap", unit="method"):
+        differences[name] = {key: paired(per_task[reference], per_task[name], tasks, key, name) for key in PAIRED_KEYS}
+    if differences:
+        add_holm(differences)
+    print(f"\npaired bootstrap with {RESAMPLES} resamples; Holm correction over the {len(others)} {PRIMARY_KEY} comparisons; * marks Holm p < {ALPHA}")
+    for name, difference in differences.items():
         print(f"\n{name} minus {reference}, paired by task")
         for key, value in difference.items():
             print(f"  {key}: {show(value)}")

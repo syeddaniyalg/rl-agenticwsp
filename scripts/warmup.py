@@ -36,11 +36,12 @@ def sft_settings(config: dict) -> SftSettings:
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    torch.manual_seed(SEED)
     config = load_config(parse_args().config)
+    seed = config.get("seed", SEED)
+    torch.manual_seed(seed)
     demos = select_demos(read_records(Path(config["demos"])), config["min_reward"], config["demos_per_task"],
-                         make_rng("warmup-select"))
-    train, validation = split_by_task(demos, config["validation_fraction"], make_rng("warmup-split"))
+                         make_rng("warmup-select", seed=seed))
+    train, validation = split_by_task(demos, config["validation_fraction"], make_rng("warmup-split", seed=seed))
     print(f"demonstrations: {len(train)} train, {len(validation)} validation")
     print(f"layers of the selected demonstrations: {dict(sorted(Counter(demo.layer for demo in demos).items()))}")
     agent = load_config(Path(config["agent_config"]))
@@ -58,7 +59,7 @@ def main() -> None:
         save_checkpoint(editor, {**progress, "validation_before": before, "seconds": earlier + time.perf_counter() - start}, checkpoint)
 
     try:
-        history = train_sft(editor, train, sft_settings(config), make_rng("warmup-order"), state, save, config["checkpoint_every"])
+        history = train_sft(editor, train, sft_settings(config), make_rng("warmup-order", seed=seed), state, save, config["checkpoint_every"])
     except KeyboardInterrupt:
         print(f"stopped; checkpoint saved in {checkpoint}. Run the same command to resume.")
         return

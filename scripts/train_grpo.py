@@ -123,7 +123,7 @@ def main() -> None:
     state = load_checkpoint(last)
     (run_dir / "logs").mkdir(parents=True, exist_ok=True)
     shutil.copy(args.config, run_dir / "config.yaml")
-    torch.manual_seed(SEED)
+    torch.manual_seed(config.get("seed", SEED))
     agent = load_config(Path(config["agent_config"]))
     models = load_config(Path(agent["models_config"]))
     spec = load_specs(models)[agent["editor"]]

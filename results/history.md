@@ -6,6 +6,7 @@ A dated record of every result, newest first. New results are added at the top a
 
 | Date | Stage | Editor | Tasks | Episodes | Valid edits | Accuracy change | Mean reward |
 |---|---|---|---|---|---|---|---|
+| 2026-12-21 | Phase D, locality on CLINC150 | GRPO, `down_proj` scale, own 4 episodes, replayed | 50 test | 50 | 100% | +0.49 | n/a |
 | 2026-12-20 | Phase C, Gemma 3 1B transfer | GRPO, `down_proj` scale | 50 test | 200 | 95.0% | +0.33 | n/a |
 | 2026-12-20 | Phase C, CLINC150 | GRPO, `down_proj` scale | 50 test | 200 | 96.5% | +0.43 | n/a |
 | 2026-12-20 | Phase C, GRPO training, 60 steps | Warm-up, then GRPO, `down_proj` scale | 120 meta-train | 960 | 97.9% | +0.46 | 0.52 (clipped) |
@@ -40,6 +41,43 @@ A dated record of every result, newest first. New results are added at the top a
 | 2026-12-05 | Untrained editor baseline | Untrained | 1 meta-train | 8 | 0% | 0 | n/a |
 
 Accuracy change is the accuracy of the edited target on the held-out examples minus the accuracy of the unedited target, on a scale from 0 to 1.
+
+## 2026-12-21: Phase D, Locality of Edits [analysis/phase_d_locality.json, evaluation/phase_d/]
+
+- **Question (H6).** Do the editor's edits change the target less outside their own task than LoRA does?
+- **Setup.** Qwen3.5-0.8B on the 50 `clinc150_test` tasks, one edit per task, run by `scripts/run_phase_d.ps1` (`scripts/locality.py`, `configs/locality.yaml`).
+  - **Editor and recipe edits.** Rebuilt by replaying the saved code of each episode through the kernel, without the editor model. The episodes are the support-selected ones of the new GRPO editor (Phase C), the old GRPO editor (Phase B) and the scripted recipe (Phase B).
+  - **LoRA edits.** Retrained with seed 42 and the learning rate and number of steps chosen in the earlier searches, for LoRA on all 24 layers and on layer 18.
+  - **Replay check.** Each rebuilt edit was scored again on its held-out examples and compared with the saved loss (tolerance 0.01). All 250 edits matched and were valid, so all 50 tasks are used for every method.
+- **Measures.** Each is the value with the edit minus the value without it.
+  - **General text:** mean next-token loss on 64 fixed AG News texts, without the classification prompt.
+  - **Unrelated tasks:** mean accuracy and loss on the held-out examples of the first 8 `trec_test` tasks, each with its own codes.
+- **Results.** ± is a 95% normal interval over the 50 tasks. Edit size is the norm of the edit relative to the norm of the edited weights.
+
+| Method | On-task accuracy change | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks | Edit size |
+|---|---|---|---|---|---|
+| GRPO editor, `down_proj` scale | +0.488 ± 0.036 | +0.181 ± 0.074 | −0.076 ± 0.012 | +0.82 ± 0.31 | 0.40 |
+| GRPO editor, old scale | +0.473 ± 0.039 | +0.203 ± 0.081 | −0.051 ± 0.014 | +0.70 ± 0.35 | 0.40 |
+| Scripted recipe, selected from 8 layers | +0.505 ± 0.035 | +0.184 ± 0.045 | −0.076 ± 0.015 | +0.93 ± 0.35 | 0.48 |
+| LoRA, 24 layers | +0.496 ± 0.035 | +0.010 ± 0.002 | −0.024 ± 0.005 | +3.73 ± 0.29 | 0.010 |
+| LoRA, layer 18 | +0.514 ± 0.032 | +0.028 ± 0.003 | −0.018 ± 0.006 | +2.40 ± 0.24 | 0.088 |
+
+- **Paired differences, method minus the new GRPO editor.** Paired bootstrap with 10,000 resamples and Holm correction over the 12 comparisons (4 methods, 3 locality measures). Brackets give the 95% bootstrap interval.
+
+| Method | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks |
+|---|---|---|---|
+| GRPO editor, old scale | +0.022 [−0.082, +0.135], Holm p 1.00 | +0.026 [+0.009, +0.042], Holm p 0.012 | −0.120 [−0.382, +0.153], Holm p 1.00 |
+| Scripted recipe | +0.003 [−0.074, +0.070], Holm p 1.00 | +0.000 [−0.013, +0.014], Holm p 1.00 | +0.102 [−0.164, +0.369], Holm p 1.00 |
+| LoRA, 24 layers | −0.171 [−0.252, −0.106], Holm p 0.002 | +0.052 [+0.038, +0.066], Holm p 0.002 | +2.906 [+2.440, +3.304], Holm p 0.002 |
+| LoRA, layer 18 | −0.153 [−0.233, −0.089], Holm p 0.002 | +0.058 [+0.045, +0.070], Holm p 0.002 | +1.581 [+1.126, +1.970], Holm p 0.002 |
+
+- **Reading.**
+  - **Same effect on the task.** All five methods reach a similar on-task gain (+0.47 to +0.51), so the locality measures are compared at a similar effect size.
+  - **H6 is not supported on two of three measures.** The editor's edits raise the loss on general text 6 to 18 times more than LoRA, and they cost more accuracy on the unrelated tasks (−0.076 against about −0.02). Both differences hold after Holm correction.
+  - **One measure favours the editor.** LoRA raises the loss on the unrelated tasks 3 to 4.5 times more than the editor, while its accuracy on them drops less. A possible explanation is that LoRA makes the codes of its own task more likely in every prompt, which lowers the probability of other answers without often changing the chosen code. This has not been tested.
+  - **Editor and recipe.** The editors and the recipe are level on every measure, except that the old editor loses slightly less accuracy on the unrelated tasks. This agrees with the behaviour analysis (2026-12-14 entry): the editor applies the recipe.
+  - **Edit size.** The editor and recipe edits are about 40 times larger, relative to the weights, than the 24-layer LoRA edits. This may explain their larger effect on general text, but it was not tested separately.
+- **Limits.** The general text is short news text from AG News, and the unrelated tasks are 8 TREC tasks with the same prompt format. A smallest Holm p of 0.002 is the floor set by 10,000 resamples and 12 comparisons. The run took about 3 hours, from 2026-12-21 02:10 to 05:12.
 
 ## 2026-12-20: Phase C, Editor Retrained with the Corrected Scale Rule [analysis/phase_c_gemma_editor.json, analysis/phase_c_qwen_editor.json, warmup_down_proj/, grpo_down_proj/]
 
