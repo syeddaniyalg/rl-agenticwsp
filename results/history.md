@@ -171,7 +171,7 @@ Accuracy change is the accuracy of the edited target on the held-out examples mi
 
 ## 2026-12-18: Phase C, Scale Rule of the Scripted Recipe [analysis/phase_c_gemma_scale.json, analysis/phase_c_qwen_scale.json]
 
-- **Setup.** The scripted recipe on the 20 CLINC150 meta-test tasks, with Gemma 3 1B and Qwen3.5-0.8B, once with the old scale rule (the norm of the layer output) and once with the new rule (the norm of the `down_proj` output). Each task runs on layers 14 to 21, and the support-selected version keeps the layer with the lowest few-shot loss. Run on the Mac mini by `scripts/run_phase_c_mac.sh`.
+- **Setup.** The scripted recipe on the 20 CLINC150 meta-test tasks, with Gemma 3 1B and Qwen3.5-0.8B, once with the old scale rule (the norm of the layer output) and once with the new rule (the norm of the `down_proj` output). Each task runs on layers 14 to 21, and the support-selected version keeps the layer with the lowest few-shot loss. Run by `scripts/run_phase_c_mac.sh`.
 - **Accuracy change** (± is a 95% normal interval over the 20 tasks; paired differences are against the old rule on a random layer).
 
 | Method | Gemma 3 1B | Paired | Qwen3.5-0.8B | Paired |

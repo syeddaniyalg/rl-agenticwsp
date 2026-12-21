@@ -45,7 +45,7 @@ Risks to check first:
 - **Speed:** a single GPU runs generation, the kernel and the update in turn. Time per step is unknown until measured.
 - **Windows:** WSL2 is the safer environment for this stack.
 
-### Mac Mini, 24 GB (not suitable for training)
+### Mac, 24 GB (not suitable for training)
 
 - Official bitsandbytes support for Apple Silicon is listed as planned, not shipped. Without 4-bit, the editor alone needs about 18 GB.
 - The fast Gated DeltaNet kernels (flash-linear-attention, causal-conv1d) require CUDA. On MPS, transformers falls back to a much slower path, which affects both models.
