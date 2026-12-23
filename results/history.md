@@ -6,6 +6,7 @@ A dated record of every result, newest first. New results are added at the top a
 
 | Date | Stage | Editor | Tasks | Episodes | Valid edits | Accuracy change | Mean reward |
 |---|---|---|---|---|---|---|---|
+| 2026-12-23 | Phase D, locality on Gemma 3 1B | GRPO, `down_proj` scale, own 4 episodes, replayed | 48 test | 48 | 100% | +0.41 | n/a |
 | 2026-12-21 | Phase D, locality on CLINC150 | GRPO, `down_proj` scale, own 4 episodes, replayed | 50 test | 50 | 100% | +0.49 | n/a |
 | 2026-12-20 | Phase C, Gemma 3 1B transfer | GRPO, `down_proj` scale | 50 test | 200 | 95.0% | +0.33 | n/a |
 | 2026-12-20 | Phase C, CLINC150 | GRPO, `down_proj` scale | 50 test | 200 | 96.5% | +0.43 | n/a |
@@ -41,6 +42,36 @@ A dated record of every result, newest first. New results are added at the top a
 | 2026-12-05 | Untrained editor baseline | Untrained | 1 meta-train | 8 | 0% | 0 | n/a |
 
 Accuracy change is the accuracy of the edited target on the held-out examples minus the accuracy of the unedited target, on a scale from 0 to 1.
+
+## 2026-12-23: Phase D, Locality of Edits on Gemma 3 1B [analysis/phase_d_gemma_locality.json, evaluation/phase_d/gemma_*]
+
+- **Question (H6).** Does the locality result of 2026-12-21 hold on a second target model?
+- **Setup.** Gemma 3 1B on the same 50 `clinc150_test` tasks, with the same measures and replay method as the Qwen run (`scripts/locality.py`, `configs/locality_gemma.yaml`).
+  - **Editor and recipe edits.** Replayed from the support-selected episodes of the GRPO editor and of the scripted recipe in the Phase C Gemma runs.
+  - **LoRA edits.** Retrained with seed 42 on all 26 layers, with the learning rate (3e-4) and number of steps (200) chosen in the earlier search (`results/reference_lora_gemma/search_summary.json`).
+  - **Replay check.** All 100 editor and recipe edits matched their saved loss and were valid. Of the 50 LoRA edits, 48 matched exactly. On tasks 5 and 6 the retrained LoRA was much better than the saved one (loss 0.38 against 0.85, and 0.26 against 0.74). These two tasks are left out for every method, so all results below use 48 tasks. The reason for the difference was not found.
+- **Results.** ± is a 95% normal interval over the 48 tasks. Edit size is the norm of the edit relative to the norm of the edited weights.
+
+| Method | On-task accuracy change | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks | Edit size |
+|---|---|---|---|---|---|
+| GRPO editor, `down_proj` scale | +0.407 ± 0.046 | +0.215 ± 0.087 | −0.075 ± 0.012 | +2.44 ± 0.82 | 0.18 |
+| Scripted recipe, `down_proj` scale, selected | +0.441 ± 0.038 | +0.252 ± 0.084 | −0.073 ± 0.011 | +1.15 ± 0.43 | 0.18 |
+| LoRA, 26 layers | +0.548 ± 0.033 | −0.016 ± 0.008 | −0.045 ± 0.009 | −1.74 ± 0.31 | 0.007 |
+
+- **Paired differences, method minus the GRPO editor.** Paired bootstrap with 10,000 resamples and Holm correction over the 6 comparisons (2 methods, 3 locality measures). Brackets give the 95% bootstrap interval.
+
+| Method | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks |
+|---|---|---|---|
+| Scripted recipe | +0.037 [−0.067, +0.139], Holm p 0.94 | +0.002 [−0.013, +0.016], Holm p 0.94 | −1.29 [−2.17, −0.45], Holm p 0.010 |
+| LoRA, 26 layers | −0.231 [−0.325, −0.153], Holm p 0.001 | +0.030 [+0.015, +0.046], Holm p 0.001 | −4.18 [−5.14, −3.37], Holm p 0.001 |
+
+- **Reading.**
+  - **Larger on-task gain for LoRA.** Unlike on Qwen, the methods do not reach a similar on-task gain: LoRA is ahead by about 0.14. The locality measures are therefore compared at different effect sizes, which favours neither side in an obvious way.
+  - **H6 is not supported on Gemma.** LoRA is more local than the editor on all three measures, and all three differences hold after Holm correction. On Qwen the editor was ahead on unrelated-task loss; on Gemma it is behind on that measure too.
+  - **LoRA lowers the loss on the unrelated tasks.** On Qwen the 24-layer LoRA raised it by 3.73, while on Gemma the 26-layer LoRA lowers it by 1.74. A possible explanation is that the Gemma LoRA also learns the answer format, which helps any task with the same prompt. This has not been tested.
+  - **Editor and recipe.** They are level on general text and on unrelated-task accuracy. The recipe raises the unrelated-task loss about half as much as the editor (+1.15 against +2.44), a difference that holds after Holm correction. On Qwen the two were level on every measure.
+  - **Edit size.** The editor and recipe edits are about 25 times larger, relative to the weights, than the LoRA edits.
+- **Limits.** The same probes as on Qwen: short AG News texts and 8 TREC tasks with the same prompt format. Two tasks were removed because the LoRA retraining did not reproduce the saved result. A smallest Holm p of 0.001 is the floor set by 10,000 resamples and 6 comparisons.
 
 ## 2026-12-21: Phase D, Locality of Edits [analysis/phase_d_locality.json, evaluation/phase_d/]
 

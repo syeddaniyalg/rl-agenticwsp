@@ -1,0 +1,28 @@
+{
+  "groups": 50,
+  "episodes": 200,
+  "valid_edit_rate": 0.93,
+  "failures": {
+    "no_edit": 14
+  },
+  "rewards_of_valid_edits": {
+    "mean": 3.3092407967161064,
+    "median": 3.1766885234067725,
+    "min": -17.12284949736645,
+    "max": 11.101057310324421,
+    "p05": 0.10935972365259516,
+    "p95": 8.341123264354248,
+    "positive_share": 0.9516129032258065
+  },
+  "mean_accuracy_change_of_valid_edits": 0.3179121863799283,
+  "groups_with_equal_rewards": 0,
+  "groups_with_at_least_one_valid_edit": 50,
+  "end_reasons": {
+    "final_edit": 197,
+    "no_tool_call": 2,
+    "max_steps": 1
+  },
+  "mean_steps": 4.3,
+  "mean_sampled_tokens": 901.465,
+  "mean_group_seconds": 164.97703480400014
+}

@@ -1,0 +1,360 @@
+{
+  "tasks": [
+    "clinc150_test-0",
+    "clinc150_test-1",
+    "clinc150_test-10",
+    "clinc150_test-11",
+    "clinc150_test-12",
+    "clinc150_test-13",
+    "clinc150_test-14",
+    "clinc150_test-15",
+    "clinc150_test-16",
+    "clinc150_test-17",
+    "clinc150_test-18",
+    "clinc150_test-19",
+    "clinc150_test-2",
+    "clinc150_test-20",
+    "clinc150_test-21",
+    "clinc150_test-22",
+    "clinc150_test-23",
+    "clinc150_test-24",
+    "clinc150_test-25",
+    "clinc150_test-26",
+    "clinc150_test-27",
+    "clinc150_test-28",
+    "clinc150_test-29",
+    "clinc150_test-3",
+    "clinc150_test-30",
+    "clinc150_test-31",
+    "clinc150_test-32",
+    "clinc150_test-33",
+    "clinc150_test-34",
+    "clinc150_test-35",
+    "clinc150_test-36",
+    "clinc150_test-37",
+    "clinc150_test-38",
+    "clinc150_test-39",
+    "clinc150_test-4",
+    "clinc150_test-40",
+    "clinc150_test-41",
+    "clinc150_test-42",
+    "clinc150_test-43",
+    "clinc150_test-44",
+    "clinc150_test-45",
+    "clinc150_test-46",
+    "clinc150_test-47",
+    "clinc150_test-48",
+    "clinc150_test-49",
+    "clinc150_test-5",
+    "clinc150_test-6",
+    "clinc150_test-7",
+    "clinc150_test-8",
+    "clinc150_test-9"
+  ],
+  "methods": {
+    "grpo": {
+      "accuracy_change": {
+        "mean": 0.433525,
+        "ci95": 0.037893959836774925,
+        "tasks": 50
+      },
+      "best_accuracy_change": {
+        "mean": 0.5148666666666667,
+        "ci95": 0.03464701791881469,
+        "tasks": 50
+      },
+      "valid_rate": {
+        "mean": 0.965,
+        "ci95": 0.03133624099983914,
+        "tasks": 50
+      },
+      "success_rate": {
+        "mean": 0.945,
+        "ci95": 0.04267130183155887,
+        "tasks": 50
+      },
+      "reward_of_valid_edits": {
+        "mean": 0.5409808493594388,
+        "ci95": 0.06861202911171957,
+        "tasks": 50
+      },
+      "relative_norm": {
+        "mean": 0.3242224976945193,
+        "ci95": 0.02412044240244759,
+        "tasks": 50
+      },
+      "edited_matrices": {
+        "mean": 1,
+        "ci95": 0.0,
+        "tasks": 50
+      },
+      "tool_calls": {
+        "mean": 4.28,
+        "ci95": 0.21353557080730134,
+        "tasks": 50
+      },
+      "valid_code_rate": {
+        "mean": 0.9353239913509264,
+        "ci95": 0.041971764318238916,
+        "tasks": 50
+      }
+    },
+    "warmup": {
+      "accuracy_change": {
+        "mean": 0.414475,
+        "ci95": 0.0340964021709036,
+        "tasks": 50
+      },
+      "best_accuracy_change": {
+        "mean": 0.527,
+        "ci95": 0.033845271457029265,
+        "tasks": 50
+      },
+      "valid_rate": {
+        "mean": 0.96,
+        "ci95": 0.03241234332781263,
+        "tasks": 50
+      },
+      "success_rate": {
+        "mean": 0.92,
+        "ci95": 0.049378537847935514,
+        "tasks": 50
+      },
+      "reward_of_valid_edits": {
+        "mean": 0.48123387025113656,
+        "ci95": 0.07377411281915051,
+        "tasks": 50
+      },
+      "relative_norm": {
+        "mean": 0.3381190023256025,
+        "ci95": 0.02506516385162453,
+        "tasks": 50
+      },
+      "edited_matrices": {
+        "mean": 1,
+        "ci95": 0.0,
+        "tasks": 50
+      },
+      "tool_calls": {
+        "mean": 4.28,
+        "ci95": 0.16602843130018424,
+        "tasks": 50
+      },
+      "valid_code_rate": {
+        "mean": 0.9309464293532405,
+        "ci95": 0.03924482518129158,
+        "tasks": 50
+      }
+    },
+    "grpo_select": {
+      "accuracy_change": {
+        "mean": 0.4880333333333333,
+        "ci95": 0.03583376386718103,
+        "tasks": 50
+      },
+      "best_accuracy_change": {
+        "mean": 0.4880333333333333,
+        "ci95": 0.03583376386718103,
+        "tasks": 50
+      },
+      "valid_rate": {
+        "mean": 1.0,
+        "ci95": 0.0,
+        "tasks": 50
+      },
+      "success_rate": {
+        "mean": 1.0,
+        "ci95": 0.0,
+        "tasks": 50
+      },
+      "reward_of_valid_edits": {
+        "mean": 0.6135736984846435,
+        "ci95": 0.07210021655115414,
+        "tasks": 50
+      },
+      "relative_norm": {
+        "mean": 0.3998382309809694,
+        "ci95": 0.030135352215370902,
+        "tasks": 50
+      },
+      "edited_matrices": {
+        "mean": 1,
+        "ci95": 0.0,
+        "tasks": 50
+      },
+      "tool_calls": {
+        "mean": 4.1,
+        "ci95": 0.1009554357129917,
+        "tasks": 50
+      },
+      "valid_code_rate": {
+        "mean": 0.9813333333333334,
+        "ci95": 0.018304758337049348,
+        "tasks": 50
+      }
+    },
+    "warmup_select": {
+      "accuracy_change": {
+        "mean": 0.4880666666666667,
+        "ci95": 0.03509983131330152,
+        "tasks": 50
+      },
+      "best_accuracy_change": {
+        "mean": 0.4880666666666667,
+        "ci95": 0.03509983131330152,
+        "tasks": 50
+      },
+      "valid_rate": {
+        "mean": 1.0,
+        "ci95": 0.0,
+        "tasks": 50
+      },
+      "success_rate": {
+        "mean": 0.96,
+        "ci95": 0.05486857023834319,
+        "tasks": 50
+      },
+      "reward_of_valid_edits": {
+        "mean": 0.5556890842006115,
+        "ci95": 0.0828079811792396,
+        "tasks": 50
+      },
+      "relative_norm": {
+        "mean": 0.40057574867918716,
+        "ci95": 0.03731418985803865,
+        "tasks": 50
+      },
+      "edited_matrices": {
+        "mean": 1,
+        "ci95": 0.0,
+        "tasks": 50
+      },
+      "tool_calls": {
+        "mean": 4.12,
+        "ci95": 0.10684119055869791,
+        "tasks": 50
+      },
+      "valid_code_rate": {
+        "mean": 0.9773333333333334,
+        "ci95": 0.019616881618760004,
+        "tasks": 50
+      }
+    }
+  },
+  "paired_vs_grpo": {
+    "warmup": {
+      "accuracy_change": {
+        "mean": -0.019050000000000004,
+        "ci95": 0.03107347439001095,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          -0.050716666666666674,
+          0.00926666666666666
+        ],
+        "p_value": 0.20517948205179481,
+        "p_holm": 0.20517948205179481,
+        "holm_ci": [
+          -0.050716666666666674,
+          0.00926666666666666
+        ],
+        "significant": false
+      },
+      "best_accuracy_change": {
+        "mean": 0.01213333333333334,
+        "ci95": 0.029583433682458908,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          -0.018866666666666667,
+          0.03996666666666668
+        ],
+        "p_value": 0.38576142385761425
+      },
+      "success_rate": {
+        "mean": -0.025,
+        "ci95": 0.04482186966202993,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          -0.07,
+          0.015
+        ],
+        "p_value": 0.31196880311968805
+      }
+    },
+    "grpo_select": {
+      "accuracy_change": {
+        "mean": 0.05450833333333333,
+        "ci95": 0.02001958785512051,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          0.03518333333333332,
+          0.07482499999999999
+        ],
+        "p_value": 0.00019998000199980003,
+        "p_holm": 0.0005999400059994001,
+        "holm_ci": [
+          0.03118333333333333,
+          0.0794
+        ],
+        "significant": true
+      },
+      "best_accuracy_change": {
+        "mean": -0.026833333333333327,
+        "ci95": 0.013623869575939949,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          -0.041833333333333333,
+          -0.014633333333333326
+        ],
+        "p_value": 0.00019998000199980003
+      },
+      "success_rate": {
+        "mean": 0.055,
+        "ci95": 0.04267130183155887,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          0.02,
+          0.1
+        ],
+        "p_value": 0.0011998800119988001
+      }
+    },
+    "warmup_select": {
+      "accuracy_change": {
+        "mean": 0.05454166666666667,
+        "ci95": 0.03784651022367995,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          0.016033333333333316,
+          0.09093333333333334
+        ],
+        "p_value": 0.0065993400659934,
+        "p_holm": 0.0131986801319868,
+        "holm_ci": [
+          0.009125,
+          0.09595000000000001
+        ],
+        "significant": true
+      },
+      "best_accuracy_change": {
+        "mean": -0.02679999999999999,
+        "ci95": 0.03461884691577375,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          -0.062333333333333324,
+          0.005833333333333338
+        ],
+        "p_value": 0.1161883811618838
+      },
+      "success_rate": {
+        "mean": 0.015,
+        "ci95": 0.06627488211984989,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          -0.055,
+          0.075
+        ],
+        "p_value": 0.6793320667933207
+      }
+    }
+  }
+}
