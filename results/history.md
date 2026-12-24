@@ -6,6 +6,9 @@ A dated record of every result, newest first. New results are added at the top a
 
 | Date | Stage | Editor | Tasks | Episodes | Valid edits | Accuracy change | Mean reward |
 |---|---|---|---|---|---|---|---|
+| 2026-12-25 | Phase C, Gemma 3 1B baselines | Few-shot LoRA reference, 26 layers (no editor) | 50 test | 50 | 100% | +0.53 | n/a |
+| 2026-12-25 | Phase C, Gemma 3 1B baselines | In-context learning (no editor) | 50 test | 50 | n/a | +0.51 | n/a |
+| 2026-12-25 | Phase C, Gemma 3 1B baselines | Scripted recipe, `down_proj` scale, selected from 8 layers (no editor) | 50 test | 400 | 100% | +0.44 | n/a |
 | 2026-12-25 | Phase D, locality on Gemma 3 1B, seed 43 | GRPO, `down_proj` scale, seed 43, own 4 episodes, replayed | 48 test | 48 | 100% | +0.37 | n/a |
 | 2026-12-25 | Phase D, locality on CLINC150, seed 44 | GRPO, `down_proj` scale, seed 44, own 4 episodes, replayed | 50 test | 50 | 100% | +0.51 | n/a |
 | 2026-12-24 | Phase D, locality on CLINC150, seed 43 | GRPO, `down_proj` scale, seed 43, own 4 episodes, replayed | 50 test | 50 | 100% | +0.49 | n/a |
@@ -58,6 +61,89 @@ A dated record of every result, newest first. New results are added at the top a
 | 2026-12-05 | Untrained editor baseline | Untrained | 1 meta-train | 8 | 0% | 0 | n/a |
 
 Accuracy change is the accuracy of the edited target on the held-out examples minus the accuracy of the unedited target, on a scale from 0 to 1.
+
+## 2026-12-25: Behaviour of the Retrained Editors [analysis/episode_behaviour_down_proj.json]
+
+- **Question (H7).** Do the editors trained with the corrected scale rule (Phases C and E) go beyond the scripted recipe?
+- **Method.** The same measure as the 2026-12-14 entry (`scripts/analyze_episodes.py`), on all 200 episodes of each editor on the 50 `clinc150_test` tasks. The script now also counts the `down_proj` scale line as part of the recipe, since the new demonstrations use it; without this change every new editor episode would have counted one new line. The `down_proj` demonstrations score 0% new lines, which checks the measure.
+
+| Run | Valid episodes | Fully on the recipe | Mean share of new lines | Most chosen layers | Most chosen factor |
+|---|---|---|---|---|---|
+| Qwen warm-up, seed 42 | 192 / 200 | 96.4% | 0.3% | 20, 17, 19 | 1.0 |
+| Qwen GRPO, seed 42 | 193 / 200 | 97.4% | 0.3% | 21, 20, 19 | 1.0 |
+| Qwen warm-up, seed 43 | 179 / 200 | 98.3% | 0.1% | 20, 17, 18 | 1.0 |
+| Qwen GRPO, seed 43 | 194 / 200 | 96.4% | 0.3% | 21, 19, 20 | 1.0 |
+| Qwen warm-up, seed 44 | 185 / 200 | 97.8% | 0.1% | 17, 18, 16 | 1.0 |
+| Qwen GRPO, seed 44 | 191 / 200 | 0.0% | 12.0% | 19, 20, 18 | 1.0 |
+| Gemma warm-up, seed 42 | 189 / 200 | 94.2% | 0.3% | 21, 20, 19 | 0.5 |
+| Gemma GRPO, seed 42 | 190 / 200 | 97.4% | 0.2% | 22, 21, 23 | 0.25 |
+| Gemma warm-up, seed 43 | 186 / 200 | 99.5% | 0.0% | 21, 17, 19 | 0.5 |
+| Gemma GRPO, seed 43 | 195 / 200 | 95.4% | 0.3% | 23, 21, 22 | 0.25 |
+| Gemma warm-up, seed 44 | 185 / 200 | 98.9% | 0.1% | 17, 19, 18 | 0.5 |
+| Gemma GRPO, seed 44 | 194 / 200 | 0.0% | 12.0% | 21, 19, 22 | 0.5 |
+| Qwen GRPO, 120 steps | 190 / 200 | 95.3% | 0.3% | 21, 20, 19 | 1.0 |
+
+- **The seed 44 GRPO editor.** It is the only editor with no episode fully on the recipe. Its new lines are the same in almost every episode: it renames one variable of the recipe (`first`) and stores and prints the result of `final_edit()`. These are changes of wording, not a new editing procedure. Episodes with more than 20% new lines remain rare (1.6% on Qwen, 1.0% on Gemma).
+- **Reading.**
+  - **H7 is not supported.** No editor writes a new editing procedure, for any seed, on either target, or after 120 GRPO steps. This agrees with the 2026-12-14 entry for the first editors.
+  - **What GRPO changes.** On both targets, GRPO narrows the choice of layer to a few later layers (19 to 21 on Qwen, 21 to 23 on Gemma), while the warm-up editors spread over many more layers. On Gemma, the GRPO editors most often choose the smallest factors, 0.25 or 0.5. These patterns repeat across the three seeds.
+  - **Whether the narrower layer choice explains the small GRPO gain** of the Phase E entry has not been tested.
+
+## 2026-12-25: Gemma 3 1B Against In-Context Learning and LoRA, All Editor Seeds [analysis/phase_e_gemma_seed43_baselines.json, analysis/phase_e_gemma_seed44_baselines.json, analysis/phase_c_gemma_baselines.json]
+
+- **Question (H2).** Does the gap between the editor and the two baselines on Gemma 3 1B (previous entry) hold for the seed 43 and seed 44 editors?
+- **Setup.** The GRPO editors of each seed, with one episode and with the best of their own 4 episodes, against in-context learning and LoRA on all 26 layers, on the same 50 `clinc150_test` tasks. Paired bootstrap with 10,000 resamples and Holm correction over the 3 comparisons of each seed. Run by `scripts/run_checks.ps1`. The seed 42 values come from the previous entry, where the Holm correction covered 7 comparisons.
+
+| Editor | Editor, one episode | Editor, own 4 episodes | In-context learning minus editor | LoRA minus editor |
+|---|---|---|---|---|
+| Seed 42 | +0.330 | +0.402 | +0.183 [+0.127, +0.241], Holm p 0.001 | +0.200 [+0.147, +0.251], Holm p 0.001 |
+| Seed 43 | +0.332 | +0.373 | +0.181 [+0.127, +0.236], Holm p 0.001 | +0.198 [+0.142, +0.250], Holm p 0.001 |
+| Seed 44 | +0.324 | +0.377 | +0.189 [+0.132, +0.248], Holm p 0.001 | +0.206 [+0.150, +0.261], Holm p 0.001 |
+
+- **Baselines.** In-context learning +0.513 ± 0.037, LoRA +0.530 ± 0.040.
+- **Reading.** The gap is almost the same for the three seeds, so the result that H2 is not supported on Gemma does not depend on the training run. Against the editors with their own 4 episodes, the means still differ by +0.14 for in-context learning and +0.15 to +0.16 for LoRA for seeds 43 and 44; these differences were not tested separately, while for seed 42 they were (+0.111 and +0.128, both Holm p below 0.001).
+
+## 2026-12-25: Phase C, Gemma 3 1B Against In-Context Learning and LoRA [analysis/phase_c_gemma_baselines.json, analysis/phase_c_gemma_baselines_equal_budget.json]
+
+- **Question (H2).** On Gemma 3 1B, is editing weights with the editor competitive with in-context learning and with LoRA?
+- **Setup.** All methods on the same 50 `clinc150_test` tasks with Gemma 3 1B. The editor results are those of the 2026-12-20 entry (seed 42, `down_proj` scale, trained on Qwen only).
+  - **In-context learning.** The task's few-shot examples are shown in the prompt, with no weight change (`scripts/icl_baseline.py`). Run on the Mac (2026-12-21 commit).
+  - **LoRA, 26 layers.** Trained on the few-shot examples of each task, with the learning rate (3e-4) and number of steps (200) chosen in the earlier search (`results/reference_lora_gemma/search_summary.json`). Run on the Mac (2026-12-21 commit).
+  - **Scripted recipe.** The recipe with the `down_proj` scale on layers 14 to 21, with the edit of lowest few-shot loss kept, from all 8 layers or from 4 layers (2026-12-24 entry).
+- **Results.** Accuracy change, with ± a 95% normal interval over the 50 tasks and invalid episodes counted as 0.
+
+| Method | Accuracy change | Valid edits |
+|---|---|---|
+| GRPO editor | +0.330 ± 0.047 | 95.0% |
+| Warm-up editor | +0.312 ± 0.042 | 94.5% |
+| GRPO editor, own 4 episodes | +0.402 ± 0.045 | 100% |
+| Warm-up editor, own 4 episodes | +0.400 ± 0.048 | 100% |
+| Scripted recipe, selected from 8 layers | +0.441 ± 0.037 | 100% |
+| Scripted recipe, selected from 4 layers | +0.431 ± 0.047 | 100% |
+| In-context learning | +0.513 ± 0.037 | n/a |
+| LoRA, 26 layers | +0.530 ± 0.040 | 100% |
+
+- **Paired differences, method minus the GRPO editor.** Paired bootstrap with 10,000 resamples and Holm correction over the 7 comparisons. Brackets give the 95% bootstrap interval.
+
+| Method | Paired difference | Holm p |
+|---|---|---|
+| Warm-up editor | −0.018 [−0.048, +0.010] | 0.20 |
+| GRPO editor, own 4 episodes | +0.072 [+0.047, +0.100] | 0.001 |
+| Warm-up editor, own 4 episodes | +0.070 [+0.030, +0.108] | 0.002 |
+| Scripted recipe, selected from 8 layers | +0.111 [+0.070, +0.153] | 0.001 |
+| Scripted recipe, selected from 4 layers | +0.101 [+0.050, +0.151] | 0.002 |
+| In-context learning | +0.183 [+0.127, +0.241] | 0.001 |
+| LoRA, 26 layers | +0.200 [+0.147, +0.251] | 0.001 |
+
+- **Paired differences against the editor with its own 4 episodes.** The same test with the selected GRPO editor as the reference, and Holm correction over the 2 comparisons.
+  - In-context learning: +0.111 [+0.057, +0.166], Holm p below 0.001.
+  - LoRA, 26 layers: +0.128 [+0.079, +0.175], Holm p below 0.001.
+- **Reading.**
+  - **H2 is not supported on Gemma.** In-context learning is above the editor by +0.18, and still by +0.11 when the editor keeps the best of its own 4 episodes. Both differences hold after Holm correction. On Qwen, in-context learning was level with the editor on CLINC150 (2026-12-20 entry), so the gap appears only on the model the editor was not trained on.
+  - **LoRA** is above the editor by a similar margin, and slightly above in-context learning (+0.017, not tested).
+  - **Place of the editor on Gemma.** The editor transfers to Gemma (H5), but it stays below the recipe it learned from and well below the two methods that use the examples directly. A possible explanation is that the editor's choices of layer and scale were tuned on Qwen and fit Gemma less well. This has not been tested.
+  - **Earlier task set.** In Phase A, in-context learning reached +0.55 on 20 meta-test tasks with Gemma (2026-12-15 entry). The new value of +0.51 on 50 test tasks is of the same size.
+- **Limits.** One editor seed (42) is compared. The Phase E entry shows that the other two seeds reach almost the same accuracy change on Gemma, so the conclusion is unlikely to depend on the seed, but this was not tested against in-context learning or LoRA.
 
 ## 2026-12-25: Phase D, Locality Across Editor Seeds [analysis/phase_d_locality_seeds.json, analysis/phase_d_gemma_locality_seeds.json, evaluation/phase_d/*_seed4*]
 

@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 from common.config import load_config
-from demos.policy import DIRECTIONS, FINISH, SEARCH, SETUP
+from demos.policy import DIRECTIONS, FINISH, SCALES, SEARCH, SETUP
 
 NUMBER = re.compile(r"\d+(\.\d+)?")
 CHOSEN_FACTOR = re.compile(r"chosen factor:\s*([0-9.]+)")
@@ -27,7 +27,7 @@ def normalize(line: str) -> str:
 
 
 def template_lines(factors: list[float]) -> set[str]:
-    filled = [SETUP.format(examples="[]", codes="[]"), DIRECTIONS.format(layer=0), SEARCH.format(factors=repr(factors)), FINISH]
+    filled = [SETUP.format(examples="[]", codes="[]"), DIRECTIONS.format(layer=0), SEARCH.format(factors=repr(factors)), FINISH, *SCALES.values()]
     return {normalize(line) for cell in filled for line in cell.splitlines() if line.strip()}
 
 

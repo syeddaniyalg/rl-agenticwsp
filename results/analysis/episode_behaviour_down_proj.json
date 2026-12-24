@@ -1,0 +1,358 @@
+{
+  "qwen_grpo_seed42": {
+    "episodes": 200,
+    "valid": 193,
+    "mean_novel_line_share_of_valid": 0.0027033784289279415,
+    "valid_fully_on_template": 0.9740932642487047,
+    "valid_over_20pct_novel": 0.0051813471502590676,
+    "edited_layers": {
+      "21": 72,
+      "20": 50,
+      "19": 31,
+      "22": 19,
+      "18": 12,
+      "17": 5,
+      "15": 2,
+      "16": 2
+    },
+    "chosen_factor": {
+      "1.0": 115,
+      "0.5": 65,
+      "0.25": 10,
+      "2.0": 2,
+      "None": 1
+    }
+  },
+  "qwen_warmup_seed42": {
+    "episodes": 200,
+    "valid": 192,
+    "mean_novel_line_share_of_valid": 0.0032025388201472943,
+    "valid_fully_on_template": 0.9635416666666666,
+    "valid_over_20pct_novel": 0.0,
+    "edited_layers": {
+      "20": 37,
+      "17": 36,
+      "19": 27,
+      "18": 26,
+      "21": 24,
+      "16": 16,
+      "15": 15,
+      "13": 4,
+      "14": 4,
+      "22": 1,
+      "12": 1,
+      "11": 1
+    },
+    "chosen_factor": {
+      "1.0": 115,
+      "0.5": 45,
+      "2.0": 19,
+      "0.25": 9,
+      "None": 4
+    }
+  },
+  "qwen_grpo_seed43": {
+    "episodes": 200,
+    "valid": 194,
+    "mean_novel_line_share_of_valid": 0.0030919896855962003,
+    "valid_fully_on_template": 0.9639175257731959,
+    "valid_over_20pct_novel": 0.005154639175257732,
+    "edited_layers": {
+      "21": 65,
+      "19": 41,
+      "20": 35,
+      "18": 21,
+      "22": 19,
+      "17": 5,
+      "23": 5,
+      "16": 2,
+      "15": 1
+    },
+    "chosen_factor": {
+      "1.0": 99,
+      "0.5": 76,
+      "0.25": 14,
+      "2.0": 4,
+      "None": 1
+    }
+  },
+  "qwen_warmup_seed43": {
+    "episodes": 200,
+    "valid": 179,
+    "mean_novel_line_share_of_valid": 0.0010249289519466626,
+    "valid_fully_on_template": 0.9832402234636871,
+    "valid_over_20pct_novel": 0.0,
+    "edited_layers": {
+      "20": 34,
+      "17": 30,
+      "18": 25,
+      "16": 22,
+      "21": 20,
+      "15": 15,
+      "19": 13,
+      "14": 11,
+      "13": 5,
+      "22": 2,
+      "23": 1,
+      "10": 1
+    },
+    "chosen_factor": {
+      "1.0": 109,
+      "0.5": 37,
+      "2.0": 25,
+      "0.25": 8
+    }
+  },
+  "qwen_grpo_seed44": {
+    "episodes": 200,
+    "valid": 191,
+    "mean_novel_line_share_of_valid": 0.11963304901452028,
+    "valid_fully_on_template": 0.0,
+    "valid_over_20pct_novel": 0.015706806282722512,
+    "edited_layers": {
+      "19": 62,
+      "20": 41,
+      "18": 38,
+      "17": 21,
+      "21": 19,
+      "22": 5,
+      "16": 4,
+      "15": 1
+    },
+    "chosen_factor": {
+      "1.0": 113,
+      "0.5": 53,
+      "2.0": 13,
+      "0.25": 10,
+      "None": 2
+    }
+  },
+  "qwen_warmup_seed44": {
+    "episodes": 200,
+    "valid": 185,
+    "mean_novel_line_share_of_valid": 0.001296881556103889,
+    "valid_fully_on_template": 0.9783783783783784,
+    "valid_over_20pct_novel": 0.0,
+    "edited_layers": {
+      "17": 33,
+      "18": 33,
+      "16": 29,
+      "20": 21,
+      "19": 19,
+      "15": 19,
+      "21": 18,
+      "14": 6,
+      "22": 4,
+      "13": 3
+    },
+    "chosen_factor": {
+      "1.0": 124,
+      "0.5": 32,
+      "2.0": 24,
+      "0.25": 5
+    }
+  },
+  "gemma_grpo_seed42": {
+    "episodes": 200,
+    "valid": 190,
+    "mean_novel_line_share_of_valid": 0.00226230396464806,
+    "valid_fully_on_template": 0.9736842105263158,
+    "valid_over_20pct_novel": 0.005263157894736842,
+    "edited_layers": {
+      "22": 62,
+      "21": 45,
+      "23": 40,
+      "19": 13,
+      "20": 9,
+      "17": 8,
+      "24": 6,
+      "18": 5,
+      "15": 1,
+      "14": 1
+    },
+    "chosen_factor": {
+      "0.25": 91,
+      "0.5": 81,
+      "1.0": 9,
+      "4.0": 7,
+      "2.0": 2
+    }
+  },
+  "gemma_warmup_seed42": {
+    "episodes": 200,
+    "valid": 189,
+    "mean_novel_line_share_of_valid": 0.0028405275653329465,
+    "valid_fully_on_template": 0.9417989417989417,
+    "valid_over_20pct_novel": 0.0,
+    "edited_layers": {
+      "21": 41,
+      "20": 37,
+      "19": 23,
+      "16": 16,
+      "22": 16,
+      "18": 16,
+      "17": 14,
+      "15": 9,
+      "23": 7,
+      "13": 3,
+      "14": 2,
+      "12": 2,
+      "7": 1,
+      "10": 1,
+      "6": 1
+    },
+    "chosen_factor": {
+      "0.5": 79,
+      "0.25": 53,
+      "1.0": 34,
+      "2.0": 15,
+      "4.0": 7,
+      "None": 1
+    }
+  },
+  "gemma_grpo_seed43": {
+    "episodes": 200,
+    "valid": 195,
+    "mean_novel_line_share_of_valid": 0.0032515739364704353,
+    "valid_fully_on_template": 0.9538461538461539,
+    "valid_over_20pct_novel": 0.0,
+    "edited_layers": {
+      "23": 52,
+      "21": 36,
+      "22": 35,
+      "24": 29,
+      "20": 15,
+      "19": 12,
+      "16": 5,
+      "18": 3,
+      "17": 2,
+      "25": 2,
+      "15": 2,
+      "14": 1,
+      "13": 1
+    },
+    "chosen_factor": {
+      "0.25": 106,
+      "0.5": 72,
+      "2.0": 7,
+      "1.0": 6,
+      "4.0": 3,
+      "None": 1
+    }
+  },
+  "gemma_warmup_seed43": {
+    "episodes": 200,
+    "valid": 186,
+    "mean_novel_line_share_of_valid": 0.00019550342130987292,
+    "valid_fully_on_template": 0.9946236559139785,
+    "valid_over_20pct_novel": 0.0,
+    "edited_layers": {
+      "21": 33,
+      "17": 20,
+      "19": 19,
+      "18": 17,
+      "16": 17,
+      "22": 16,
+      "20": 15,
+      "15": 14,
+      "23": 14,
+      "24": 5,
+      "14": 5,
+      "13": 3,
+      "10": 3,
+      "12": 2,
+      "25": 1,
+      "11": 1,
+      "8": 1
+    },
+    "chosen_factor": {
+      "0.5": 74,
+      "0.25": 46,
+      "1.0": 34,
+      "4.0": 17,
+      "2.0": 15
+    }
+  },
+  "gemma_grpo_seed44": {
+    "episodes": 200,
+    "valid": 194,
+    "mean_novel_line_share_of_valid": 0.12014720693136076,
+    "valid_fully_on_template": 0.0,
+    "valid_over_20pct_novel": 0.010309278350515464,
+    "edited_layers": {
+      "21": 48,
+      "19": 37,
+      "22": 34,
+      "20": 33,
+      "18": 13,
+      "23": 12,
+      "17": 10,
+      "24": 4,
+      "16": 1,
+      "12": 1,
+      "15": 1
+    },
+    "chosen_factor": {
+      "0.5": 90,
+      "0.25": 66,
+      "1.0": 29,
+      "2.0": 6,
+      "4.0": 2,
+      "None": 1
+    }
+  },
+  "gemma_warmup_seed44": {
+    "episodes": 200,
+    "valid": 185,
+    "mean_novel_line_share_of_valid": 0.0009513009513009513,
+    "valid_fully_on_template": 0.9891891891891892,
+    "valid_over_20pct_novel": 0.0,
+    "edited_layers": {
+      "17": 28,
+      "19": 27,
+      "18": 26,
+      "21": 25,
+      "16": 21,
+      "20": 20,
+      "15": 11,
+      "22": 10,
+      "23": 6,
+      "13": 4,
+      "14": 3,
+      "11": 2,
+      "10": 1,
+      "12": 1
+    },
+    "chosen_factor": {
+      "0.5": 87,
+      "0.25": 37,
+      "1.0": 36,
+      "2.0": 16,
+      "4.0": 8,
+      "None": 1
+    }
+  },
+  "qwen_grpo_120": {
+    "episodes": 200,
+    "valid": 190,
+    "mean_novel_line_share_of_valid": 0.002865670232203153,
+    "valid_fully_on_template": 0.9526315789473684,
+    "valid_over_20pct_novel": 0.0,
+    "edited_layers": {
+      "21": 68,
+      "20": 54,
+      "19": 40,
+      "18": 17,
+      "16": 4,
+      "17": 4,
+      "23": 2,
+      "22": 1
+    },
+    "chosen_factor": {
+      "1.0": 105,
+      "0.5": 68,
+      "0.25": 10,
+      "2.0": 7
+    }
+  }
+}
