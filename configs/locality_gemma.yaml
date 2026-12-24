@@ -12,6 +12,8 @@ methods:
     records: results/evaluation/phase_c/gemma50_grpo_down_proj_select.jsonl
   grpo_down_proj_seed43:
     records: results/evaluation/phase_e/gemma50_grpo_seed43_select.jsonl
+  grpo_down_proj_seed44:
+    records: results/evaluation/phase_e/gemma50_grpo_seed44_select.jsonl
   scripted_select:
     records: results/evaluation/phase_c/gemma50_scripted_down_proj_output_select.jsonl
   lora_all:
