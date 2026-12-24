@@ -6,6 +6,8 @@ A dated record of every result, newest first. New results are added at the top a
 
 | Date | Stage | Editor | Tasks | Episodes | Valid edits | Accuracy change | Mean reward |
 |---|---|---|---|---|---|---|---|
+| 2026-12-25 | Phase D, locality on Gemma 3 1B, seed 43 | GRPO, `down_proj` scale, seed 43, own 4 episodes, replayed | 48 test | 48 | 100% | +0.37 | n/a |
+| 2026-12-25 | Phase D, locality on CLINC150, seed 44 | GRPO, `down_proj` scale, seed 44, own 4 episodes, replayed | 50 test | 50 | 100% | +0.51 | n/a |
 | 2026-12-24 | Phase D, locality on CLINC150, seed 43 | GRPO, `down_proj` scale, seed 43, own 4 episodes, replayed | 50 test | 50 | 100% | +0.49 | n/a |
 | 2026-12-24 | Phase C, Gemma 3 1B, equal budget | Scripted recipe, `down_proj` scale, selected from 4 layers (no editor) | 50 test | 200 | 100% | +0.43 | n/a |
 | 2026-12-24 | Phase E2, CLINC150 | GRPO, `down_proj` scale, 120 steps | 50 test | 200 | 95.0% | +0.43 | n/a |
@@ -56,6 +58,51 @@ A dated record of every result, newest first. New results are added at the top a
 | 2026-12-05 | Untrained editor baseline | Untrained | 1 meta-train | 8 | 0% | 0 | n/a |
 
 Accuracy change is the accuracy of the edited target on the held-out examples minus the accuracy of the unedited target, on a scale from 0 to 1.
+
+## 2026-12-25: Phase D, Locality Across Editor Seeds [analysis/phase_d_locality_seeds.json, analysis/phase_d_gemma_locality_seeds.json, evaluation/phase_d/*_seed4*]
+
+- **Question (H6).** Does the locality result of the 2026-12-21 and 2026-12-23 entries hold for the editors trained with other seeds in Phase E?
+- **Setup.** The same measures and replay method as the earlier locality entries (`scripts/locality.py`), applied to the support-selected episodes of the seed 43 and seed 44 GRPO editors. On Qwen3.5-0.8B, seeds 43 and 44 were measured on the 50 `clinc150_test` tasks; the seed 43 values were reported alone in the 2026-12-24 entry. On Gemma 3 1B, seed 43 was measured. The Gemma seed 44 editor was left out of `configs/locality_gemma.yaml` by mistake, because its records did not exist yet when the seed editors were added; it has been added since and has not been measured yet. Run on the Mac.
+- **Replay check.** All 100 new edits matched their saved loss and were valid. On Gemma, the same two tasks as in the 2026-12-23 entry are left out for every method, so the Gemma results use 48 tasks.
+- **Qwen3.5-0.8B results.** ± is a 95% normal interval over the 50 tasks. Edit size is the norm of the edit relative to the norm of the edited weights.
+
+| Method | On-task accuracy change | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks | Edit size |
+|---|---|---|---|---|---|
+| GRPO editor, seed 42 | +0.488 ± 0.036 | +0.181 ± 0.074 | −0.076 ± 0.012 | +0.82 ± 0.31 | 0.40 |
+| GRPO editor, seed 43 | +0.495 ± 0.033 | +0.182 ± 0.049 | −0.076 ± 0.013 | +0.78 ± 0.29 | 0.40 |
+| GRPO editor, seed 44 | +0.506 ± 0.028 | +0.207 ± 0.059 | −0.074 ± 0.013 | +0.82 ± 0.30 | 0.44 |
+| LoRA, 24 layers | +0.496 ± 0.035 | +0.009 ± 0.002 | −0.024 ± 0.005 | +3.73 ± 0.29 | 0.010 |
+| LoRA, layer 18 | +0.514 ± 0.031 | +0.028 ± 0.003 | −0.018 ± 0.006 | +2.40 ± 0.24 | 0.088 |
+
+- **Qwen, paired differences, method minus the seed 42 editor.** Paired bootstrap with 10,000 resamples and Holm correction over the 12 comparisons (4 methods, 3 locality measures). Brackets give the 95% bootstrap interval.
+
+| Method | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks |
+|---|---|---|---|
+| GRPO editor, seed 43 | +0.001 [−0.071, +0.062], Holm p 1.00 | +0.000 [−0.010, +0.010], Holm p 1.00 | −0.045 [−0.243, +0.132], Holm p 1.00 |
+| GRPO editor, seed 44 | +0.026 [−0.045, +0.090], Holm p 1.00 | +0.003 [−0.011, +0.017], Holm p 1.00 | −0.005 [−0.234, +0.209], Holm p 1.00 |
+| LoRA, 24 layers | −0.171 [−0.252, −0.106], Holm p 0.002 | +0.052 [+0.038, +0.066], Holm p 0.002 | +2.906 [+2.440, +3.304], Holm p 0.002 |
+| LoRA, layer 18 | −0.153 [−0.233, −0.089], Holm p 0.002 | +0.058 [+0.045, +0.070], Holm p 0.002 | +1.581 [+1.126, +1.970], Holm p 0.002 |
+
+- **Gemma 3 1B results.** ± is a 95% normal interval over the 48 tasks.
+
+| Method | On-task accuracy change | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks | Edit size |
+|---|---|---|---|---|---|
+| GRPO editor, seed 42 | +0.407 ± 0.046 | +0.215 ± 0.087 | −0.075 ± 0.012 | +2.44 ± 0.82 | 0.18 |
+| GRPO editor, seed 43 | +0.372 ± 0.057 | +0.277 ± 0.118 | −0.072 ± 0.015 | +2.24 ± 0.89 | 0.14 |
+| LoRA, 26 layers | +0.548 ± 0.033 | −0.016 ± 0.008 | −0.045 ± 0.009 | −1.74 ± 0.31 | 0.007 |
+
+- **Gemma, paired differences, method minus the seed 42 editor.** Holm correction over the 6 comparisons (2 methods, 3 locality measures).
+
+| Method | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks |
+|---|---|---|---|
+| GRPO editor, seed 43 | +0.062 [−0.034, +0.166], Holm p 0.62 | +0.003 [−0.009, +0.015], Holm p 1.00 | −0.200 [−0.988, +0.639], Holm p 1.00 |
+| LoRA, 26 layers | −0.231 [−0.325, −0.153], Holm p 0.001 | +0.030 [+0.015, +0.046], Holm p 0.001 | −4.180 [−5.137, −3.365], Holm p 0.001 |
+
+- **Reading.**
+  - **The seed does not change locality.** On both targets, no editor seed differs from the seed 42 editor on any measure, and all such differences are small next to the gaps to LoRA.
+  - **H6.** The conclusions of the earlier entries hold for every seed measured. On Qwen, LoRA is more local on general text and on unrelated-task accuracy and less local on unrelated-task loss. On Gemma, LoRA is more local on all three measures.
+  - **Consistency with Phase E.** The seed editors also reach similar on-task gains, which agrees with the small spread between seeds in the Phase E entry.
+- **Limits.** The Gemma seed 44 editor has not been measured. The limits of the earlier locality entries apply: short AG News texts as general text, and 8 TREC tasks with the same prompt format as unrelated tasks. A smallest Holm p of 0.002 on Qwen and 0.001 on Gemma is the floor set by 10,000 resamples and the number of comparisons.
 
 ## 2026-12-24: Phase D, Locality of the Seed 43 Editor [evaluation/phase_d/clinc_grpo_down_proj_seed43*]
 
