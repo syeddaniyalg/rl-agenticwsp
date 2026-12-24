@@ -6,6 +6,20 @@ A dated record of every result, newest first. New results are added at the top a
 
 | Date | Stage | Editor | Tasks | Episodes | Valid edits | Accuracy change | Mean reward |
 |---|---|---|---|---|---|---|---|
+| 2026-12-24 | Phase D, locality on CLINC150, seed 43 | GRPO, `down_proj` scale, seed 43, own 4 episodes, replayed | 50 test | 50 | 100% | +0.49 | n/a |
+| 2026-12-24 | Phase C, Gemma 3 1B, equal budget | Scripted recipe, `down_proj` scale, selected from 4 layers (no editor) | 50 test | 200 | 100% | +0.43 | n/a |
+| 2026-12-24 | Phase E2, CLINC150 | GRPO, `down_proj` scale, 120 steps | 50 test | 200 | 95.0% | +0.43 | n/a |
+| 2026-12-24 | Phase E2, GRPO training, steps 61 to 120 | GRPO, `down_proj` scale, continued from step 60 | 120 meta-train | 960 | 96.5% | +0.45 | 0.57 (clipped) |
+| 2026-12-24 | Phase E, Gemma 3 1B, seed 44 | Warm-up, `down_proj` scale | 50 test | 200 | 92.5% | +0.31 | n/a |
+| 2026-12-24 | Phase E, Gemma 3 1B, seed 44 | GRPO, `down_proj` scale | 50 test | 200 | 97.0% | +0.32 | n/a |
+| 2026-12-24 | Phase E, Gemma 3 1B, seed 43 | Warm-up, `down_proj` scale | 50 test | 200 | 93.0% | +0.30 | n/a |
+| 2026-12-24 | Phase E, Gemma 3 1B, seed 43 | GRPO, `down_proj` scale | 50 test | 200 | 97.5% | +0.33 | n/a |
+| 2026-12-24 | Phase E, CLINC150, seed 44 | Warm-up, `down_proj` scale | 50 test | 200 | 92.5% | +0.40 | n/a |
+| 2026-12-24 | Phase E, CLINC150, seed 44 | GRPO, `down_proj` scale | 50 test | 200 | 95.5% | +0.43 | n/a |
+| 2026-12-24 | Phase E, GRPO training, seed 44, 60 steps | Warm-up, then GRPO, `down_proj` scale | 120 meta-train | 960 | 96.0% | +0.46 | 0.49 (clipped) |
+| 2026-12-24 | Phase E, CLINC150, seed 43 | Warm-up, `down_proj` scale | 50 test | 200 | 89.5% | +0.38 | n/a |
+| 2026-12-24 | Phase E, CLINC150, seed 43 | GRPO, `down_proj` scale | 50 test | 200 | 97.0% | +0.42 | n/a |
+| 2026-12-24 | Phase E, GRPO training, seed 43, 60 steps | Warm-up, then GRPO, `down_proj` scale | 120 meta-train | 960 | 96.6% | +0.47 | 0.50 (clipped) |
 | 2026-12-23 | Phase D, locality on Gemma 3 1B | GRPO, `down_proj` scale, own 4 episodes, replayed | 48 test | 48 | 100% | +0.41 | n/a |
 | 2026-12-21 | Phase D, locality on CLINC150 | GRPO, `down_proj` scale, own 4 episodes, replayed | 50 test | 50 | 100% | +0.49 | n/a |
 | 2026-12-20 | Phase C, Gemma 3 1B transfer | GRPO, `down_proj` scale | 50 test | 200 | 95.0% | +0.33 | n/a |
@@ -42,6 +56,113 @@ A dated record of every result, newest first. New results are added at the top a
 | 2026-12-05 | Untrained editor baseline | Untrained | 1 meta-train | 8 | 0% | 0 | n/a |
 
 Accuracy change is the accuracy of the edited target on the held-out examples minus the accuracy of the unedited target, on a scale from 0 to 1.
+
+## 2026-12-24: Phase D, Locality of the Seed 43 Editor [evaluation/phase_d/clinc_grpo_down_proj_seed43*]
+
+- **Question (H6).** Does the locality result of 2026-12-21 depend on the training seed of the editor?
+- **Setup.** The same measures and replay method as the 2026-12-21 entry (`scripts/locality.py`, `configs/locality.yaml`), applied to the support-selected episodes of the seed 43 GRPO editor of Phase E, with Qwen3.5-0.8B on the same 50 `clinc150_test` tasks. Run on the Mac.
+- **Replay check.** All 50 edits matched their saved loss and were valid, so all 50 tasks are used.
+- **Results.** ± is a 95% normal interval over the 50 tasks. The seed 42 values are copied from the 2026-12-21 entry.
+
+| Editor | On-task accuracy change | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks | Edit size |
+|---|---|---|---|---|---|
+| GRPO editor, seed 42 | +0.488 ± 0.036 | +0.181 ± 0.074 | −0.076 ± 0.012 | +0.82 ± 0.31 | 0.40 |
+| GRPO editor, seed 43 | +0.495 ± 0.033 | +0.182 ± 0.049 | −0.076 ± 0.013 | +0.78 ± 0.29 | 0.40 |
+
+- **Reading.** The two editors give almost the same values on every measure. The locality result of 2026-12-21 (the editor is less local than LoRA on general text and on unrelated-task accuracy, and more local on unrelated-task loss) therefore does not appear to depend on the seed. The seed 43 editor was not compared with LoRA directly, and no paired test was run between the two seeds.
+- **Limits.** The seed 44 editor has not been measured yet.
+
+## 2026-12-24: Phase C, Gemma 3 1B at an Equal Budget [analysis/phase_c_gemma_equal_budget.json, evaluation/phase_c/gemma50_scripted_down_proj_output_select4.jsonl]
+
+- **Question.** On Gemma 3 1B, is the editor level with the scripted recipe when both make the same number of edits per task?
+- **Setup.** The same comparison as the equal-budget comparison of Phase B, on Gemma 3 1B and the 50 `clinc150_test` tasks. Both methods use 4 edits per task, and the edit with the lowest loss on the task's few-shot examples is kept.
+  - **Editor, own 4 episodes.** The Phase C GRPO editor (seed 42, `down_proj` scale).
+  - **Scripted recipe, 4 layers.** The Gemma recipe runs on layers 14 to 21 (2026-12-21 commit), restricted to 4 layers before selection. The selected edits lie on layers 16 (22 tasks), 18 (20) and 20 (8), which agrees with the Phase B set of layers 14, 16, 18 and 20. The exact layer list was not recorded in the result file.
+- **Results.** Accuracy change, with ± a 95% normal interval over the 50 tasks and invalid episodes counted as 0.
+
+| Method | Accuracy change | Valid edits |
+|---|---|---|
+| GRPO editor, own 4 episodes | +0.402 ± 0.045 | 100% |
+| Scripted recipe, selected from 4 layers | +0.431 ± 0.047 | 100% |
+| Scripted recipe, selected from 8 layers | +0.441 ± 0.037 | 100% |
+| Warm-up editor, single episode | +0.312 ± 0.042 | 94.5% |
+
+- **Paired differences, method minus the GRPO editor with its own 4 episodes.** Paired bootstrap with 10,000 resamples and Holm correction over the 3 comparisons. Brackets give the 95% bootstrap interval.
+  - Scripted recipe, 4 layers: +0.029 [−0.023, +0.078], Holm p 0.27.
+  - Scripted recipe, 8 layers: +0.038 [0.000, +0.075], p 0.049, Holm p 0.10.
+  - Warm-up editor, single episode: −0.091 [−0.123, −0.059], Holm p 0.001.
+- **Reading.** At an equal budget the recipe is slightly ahead of the editor on Gemma, but the difference is not significant. Even with twice the budget (8 layers), the recipe's lead does not hold after Holm correction. The editor is therefore level with the recipe on Gemma, as it was on CLINC150 with Qwen in Phase B. The large gap to the single-episode warm-up editor comes mostly from selection, as the Phase E entry shows.
+
+## 2026-12-24: Phase E2, GRPO Trained for 120 Steps [analysis/phase_e_qwen_grpo120.json, evaluation/phase_e/qwen50_grpo120*, runs/grpo_down_proj_120/]
+
+- **Question.** Does the GRPO editor improve when it is trained for twice as many steps?
+- **Setup.** The seed 42 GRPO run of Phase C was copied and continued from its step 60 checkpoint to step 120, with every other setting unchanged (`configs/grpo_down_proj_120.yaml`). The new editor was then evaluated on the same 50 `clinc150_test` tasks with Qwen3.5-0.8B, 4 episodes per task, and compared with the 60-step editor and the warm-up editor of Phase C. Run by `scripts/run_phase_e2.ps1`, which started on its own when Phase E finished.
+- **Training, steps 61 to 120.** Mean clipped reward 0.57 (steps 61 to 90: 0.54; steps 91 to 120: 0.60), against 0.52 over steps 1 to 60. Valid edits 96.5% and accuracy change of valid edits +0.45, both about the same as over the first 60 steps. The KL to the warm-up adapter stayed below 0.045. Training took 10.0 hours.
+- **Results.** ± is a 95% normal interval over the 50 tasks, and invalid episodes count as 0.
+
+| Method | Accuracy change | Valid edits |
+|---|---|---|
+| GRPO editor, 120 steps | +0.428 ± 0.038 | 95.0% |
+| GRPO editor, 60 steps | +0.434 ± 0.038 | 96.5% |
+| Warm-up editor | +0.414 ± 0.034 | 96.0% |
+| GRPO editor, 120 steps, own 4 episodes | +0.497 ± 0.037 | 100% |
+| GRPO editor, 60 steps, own 4 episodes | +0.488 ± 0.036 | 100% |
+| Warm-up editor, own 4 episodes | +0.488 ± 0.035 | 100% |
+
+- **Paired differences, method minus the 120-step editor.** Paired bootstrap with 10,000 resamples and Holm correction over the 5 comparisons. Brackets give the 95% bootstrap interval.
+  - 60-step editor: +0.006 [−0.023, +0.038], Holm p 0.83.
+  - Warm-up editor: −0.013 [−0.044, +0.019], Holm p 0.83.
+  - The three editors with selection among their own 4 episodes are each above the 120-step editor by +0.061 to +0.069, all with Holm p below 0.004. The selected editors were not compared with each other; their means differ by at most 0.009.
+- **Reading.**
+  - **No gain from longer training.** The training reward rose in the second 60 steps, but the accuracy change on the test tasks did not. The 120-step editor is level with the 60-step editor, and its valid edit rate is slightly lower.
+  - **H3.** The 120-step editor is not clearly above the warm-up editor (+0.013, not significant). Longer GRPO training therefore does not strengthen the small GRPO gain seen in Phase E.
+  - **A possible explanation** is that the second half of training fits the training tasks more closely without a better policy for new tasks. This has not been tested.
+- **Run notes.** The GRPO step failed four times with exit code 1 (2026-12-24 at 04:07, 12:09, 12:57 and 13:31) and finished on the fifth and last allowed attempt at 14:27, each time resuming from the last checkpoint. No low-memory event was found for these failures, and their cause is not known. The evaluation ran from 14:27 to 16:50.
+
+## 2026-12-24: Phase E, Two More Training Seeds [analysis/phase_e_qwen_seed*.json, analysis/phase_e_gemma_seed*.json, evaluation/phase_e/, runs/grpo_down_proj_seed43/, runs/grpo_down_proj_seed44/]
+
+- **Question (H3).** Is the GRPO editor above its own warm-up editor, and does the answer hold across training seeds?
+- **Setup.** The whole Phase C pipeline (warm-up, then 60 GRPO steps, `down_proj` scale) was trained again with seeds 43 and 44, with every other setting unchanged (`configs/warmup_down_proj_seed4*.yaml`, `configs/grpo_down_proj_seed4*.yaml`). The demonstrations of Phase C were reused. Each editor was evaluated on the same 50 `clinc150_test` tasks as in Phase C, 4 episodes per task, with Qwen3.5-0.8B and with Gemma 3 1B. Seed 42 is the Phase C run, analysed again with the same tests. Run by `scripts/run_phase_e.ps1`.
+- **GRPO training.**
+
+| Seed | Mean clipped reward | Valid edits | Accuracy change of valid edits | Largest KL | Training time |
+|---|---|---|---|---|---|
+| 42 (Phase C) | 0.52 | 97.9% | +0.46 | 0.045 | 8.8 h |
+| 43 | 0.50 | 96.6% | +0.47 | 0.166 | 9.7 h |
+| 44 | 0.49 | 96.0% | +0.46 | 0.048 | 10.2 h |
+
+- **Results.** Accuracy change, with ± a 95% normal interval over the 50 tasks and invalid episodes counted as 0. "Selected" means the episode with the lowest few-shot loss among the editor's own 4 episodes. Valid edit rates are in brackets.
+
+| Target | Seed | GRPO editor | Warm-up editor | GRPO, selected | Warm-up, selected |
+|---|---|---|---|---|---|
+| Qwen3.5-0.8B | 42 | +0.434 ± 0.038 (96.5%) | +0.414 ± 0.034 (96.0%) | +0.488 ± 0.036 | +0.488 ± 0.035 |
+| Qwen3.5-0.8B | 43 | +0.417 ± 0.038 (97.0%) | +0.378 ± 0.037 (89.5%) | +0.495 ± 0.033 | +0.476 ± 0.041 |
+| Qwen3.5-0.8B | 44 | +0.428 ± 0.035 (95.5%) | +0.399 ± 0.035 (92.5%) | +0.506 ± 0.029 | +0.490 ± 0.036 |
+| Gemma 3 1B | 42 | +0.330 ± 0.047 (95.0%) | +0.312 ± 0.042 (94.5%) | +0.402 ± 0.045 | +0.400 ± 0.048 |
+| Gemma 3 1B | 43 | +0.332 ± 0.046 (97.5%) | +0.296 ± 0.039 (93.0%) | +0.373 ± 0.054 | +0.422 ± 0.042 |
+| Gemma 3 1B | 44 | +0.324 ± 0.050 (97.0%) | +0.308 ± 0.040 (92.5%) | +0.377 ± 0.047 | +0.394 ± 0.040 |
+
+- **Paired differences, method minus the GRPO editor of the same seed.** Paired bootstrap with 10,000 resamples and Holm correction over the 3 comparisons of each run. Brackets give the 95% bootstrap interval.
+
+| Target | Seed | Warm-up editor | GRPO, selected | Warm-up, selected |
+|---|---|---|---|---|
+| Qwen3.5-0.8B | 42 | −0.019 [−0.051, +0.009], Holm p 0.21 | +0.055, Holm p 0.001 | +0.055, Holm p 0.013 |
+| Qwen3.5-0.8B | 43 | −0.040 [−0.078, −0.001], Holm p 0.042 | +0.078, Holm p 0.001 | +0.059, Holm p 0.001 |
+| Qwen3.5-0.8B | 44 | −0.029 [−0.059, −0.000], Holm p 0.047 | +0.078, Holm p 0.001 | +0.062, Holm p 0.001 |
+| Gemma 3 1B | 42 | −0.018 [−0.048, +0.010], Holm p 0.20 | +0.072, Holm p 0.001 | +0.070, Holm p 0.002 |
+| Gemma 3 1B | 43 | −0.036 [−0.067, −0.005], Holm p 0.021 | +0.040, Holm p 0.003 | +0.089, Holm p 0.001 |
+| Gemma 3 1B | 44 | −0.015 [−0.049, +0.020], Holm p 0.38 | +0.054, Holm p 0.001 | +0.070, Holm p 0.001 |
+
+- **Reading.**
+  - **H3 is weakly supported.** The GRPO editor is above its warm-up editor in all 6 runs, by +0.015 to +0.040. The difference holds at the 0.05 level in 3 of the 6 runs (Qwen seeds 43 and 44, Gemma seed 43) and not in the other 3, so the gain is small and not reliable for a single run.
+  - **Much of the gain comes from fewer failed episodes.** For seeds 43 and 44, the warm-up editors end more episodes without an edit (valid edit rates of 89.5% to 93.0%, against 95.5% to 97.5% for GRPO). Counting only valid edits, the GRPO editor is above the warm-up editor by 0.001 to 0.023 in all 6 runs. This comparison is not paired and was not tested.
+  - **The gain disappears after selection.** When the best of 4 episodes is chosen by few-shot loss, the GRPO editor is level with or below the warm-up editor (differences of means from −0.049 to +0.019; not tested). Selection helps every editor, by +0.040 to +0.089, and all these gains hold after Holm correction.
+  - **The seeds agree on the size of the effect.** The GRPO editors of the three seeds reach +0.417 to +0.434 on Qwen and +0.324 to +0.332 on Gemma, so the Phase C results do not depend much on the seed.
+- **Limits.** Three seeds give only a rough idea of the spread between training runs. The Holm correction is applied within each run, not across the 6 runs. The same 50 test tasks are used for every seed, so the spread over tasks and the spread over seeds are not separated.
+- **Run notes.** Run as a Windows scheduled task from 2026-12-22 02:26 to 2026-12-24 03:32.
+  - **Seed 43.** The GRPO step failed once with exit code 1 (08:27) and finished on the second attempt, resuming from the last checkpoint.
+  - **Seed 44.** The GRPO step failed 5 times on 2026-12-22 (21:31 to 23:55), and the runner stopped. Every failure matched a Windows low-memory event (event ID 2004): the training used about 37 GB of committed memory together with the other programs, close to the limit of RAM plus page file (59 GB). The page file was enlarged, which raised the limit to 79 GB, and the step was started again on 2026-12-23. It failed once more at 02:38 and then finished at 07:20.
+  - **Interruptions.** The Qwen seed 44 warm-up evaluation stopped when a game was started on the PC (2026-12-23, about 10:17) and was restarted by hand at 13:06, keeping the tasks already done. The Gemma seed 44 warm-up evaluation was also restarted by hand, at 02:14 on 2026-12-24, in the same way.
 
 ## 2026-12-23: Phase D, Locality of Edits on Gemma 3 1B [analysis/phase_d_gemma_locality.json, evaluation/phase_d/gemma_*]
 
