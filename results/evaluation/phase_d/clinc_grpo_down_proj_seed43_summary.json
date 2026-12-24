@@ -1,0 +1,11 @@
+{
+  "tasks": 50,
+  "used": 50,
+  "replay_mismatches": 0,
+  "invalid_edits": 0,
+  "mean_relative_norm": 0.395827285898522,
+  "accuracy_change": 0.49496666666666667,
+  "general_loss_change": 0.18183969262028687,
+  "unrelated_accuracy_change": -0.07570833333333334,
+  "unrelated_loss_change": 0.777983202802095
+}
