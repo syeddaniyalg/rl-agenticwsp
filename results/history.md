@@ -6,6 +6,8 @@ A dated record of every result, newest first. New results are added at the top a
 
 | Date | Stage | Editor | Tasks | Episodes | Valid edits | Accuracy change | Mean reward |
 |---|---|---|---|---|---|---|---|
+| 2026-12-26 | Phase F, TREC | Warm-up, `down_proj` scale | 50 test | 200 | 81.5% | +0.17 | n/a |
+| 2026-12-26 | Phase F, TREC | GRPO, `down_proj` scale | 50 test | 200 | 77.5% | +0.17 | n/a |
 | 2026-12-25 | Phase C, Gemma 3 1B baselines | Few-shot LoRA reference, 26 layers (no editor) | 50 test | 50 | 100% | +0.53 | n/a |
 | 2026-12-25 | Phase C, Gemma 3 1B baselines | In-context learning (no editor) | 50 test | 50 | n/a | +0.51 | n/a |
 | 2026-12-25 | Phase C, Gemma 3 1B baselines | Scripted recipe, `down_proj` scale, selected from 8 layers (no editor) | 50 test | 400 | 100% | +0.44 | n/a |
@@ -61,6 +63,33 @@ A dated record of every result, newest first. New results are added at the top a
 | 2026-12-05 | Untrained editor baseline | Untrained | 1 meta-train | 8 | 0% | 0 | n/a |
 
 Accuracy change is the accuracy of the edited target on the held-out examples minus the accuracy of the unedited target, on a scale from 0 to 1.
+
+## 2026-12-26: Phase F, the Retrained Editors on TREC [analysis/phase_f_trec.json]
+
+- **Question.** Do the editors trained with the `down_proj` scale rule (Phase C, seed 42) still work on a new dataset, and does GRPO help there?
+- **Method.** The GRPO and warm-up editors were run on the 50 `trec_test` tasks with 4 episodes each (`scripts/run_phase_f.ps1`). Each editor was also scored by keeping, for each task, the episode that does best on the support set. All methods were compared against the new GRPO editor with the paired bootstrap and Holm correction. The other methods are the Phase B results on the same tasks: the earlier GRPO editor (trained before the scale rule), the scripted recipe, in-context learning, and two LoRA references.
+
+| Method | Valid edits | Accuracy change | Difference from new GRPO | Holm p |
+|---|---|---|---|---|
+| New GRPO editor | 77.5% | +0.170 | reference | n/a |
+| New warm-up editor | 81.5% | +0.175 | +0.004 | 0.81 |
+| New GRPO editor, best of 4 | 100% | +0.255 | +0.084 | 0.002 |
+| New warm-up editor, best of 4 | 98% | +0.247 | +0.077 | 0.002 |
+| Earlier GRPO editor (Phase B) | 93% | +0.214 | +0.043 | 0.003 |
+| Earlier GRPO editor, best of 4 | 100% | +0.264 | +0.093 | 0.002 |
+| Scripted recipe, best of 8 layers | 100% | +0.266 | +0.096 | 0.002 |
+| Scripted recipe, best of 4 layers | 100% | +0.267 | +0.097 | 0.002 |
+| In-context learning | n/a | +0.158 | −0.012 | 0.81 |
+| LoRA, 24 matrices | 100% | +0.198 | +0.027 | 0.18 |
+| LoRA, layer 18 | 100% | +0.220 | +0.050 | 0.002 |
+
+- **Reading.**
+  - **GRPO does not help on TREC.** The GRPO and warm-up editors have the same accuracy. On CLINC150 GRPO was slightly ahead before selection; on TREC even this small lead is absent.
+  - **The new editors fail more often on TREC.** Only 77.5% and 81.5% of their edits are valid, against about 95% on CLINC150 and 93% for the earlier editor on TREC. This explains why the earlier editor is ahead on single episodes. The cause of the failures has not been checked.
+  - **Selection closes the gap.** Keeping the best of 4 episodes adds about 0.08 to both new editors. After selection, all editors and the scripted recipe lie between +0.247 and +0.267. The differences among them were not tested.
+  - **Against the references.** On single episodes, the new GRPO editor is level with in-context learning and with the 24-matrix LoRA, and below the layer-18 LoRA. After selection it is about 0.10 above in-context learning; this pair was not tested directly. Both LoRA references have a negative mean reward and are rarely counted as a success (2% and 12%), as on CLINC150.
+  - The result on TREC agrees with CLINC150: the warm-up provides most of the gain, GRPO adds little, and the editor ends close to the scripted recipe.
+- **Note.** One warm-up task has no valid edit, so its edit size and reward are missing (49 of 50 tasks).
 
 ## 2026-12-25: Behaviour of the Retrained Editors [analysis/episode_behaviour_down_proj.json]
 
