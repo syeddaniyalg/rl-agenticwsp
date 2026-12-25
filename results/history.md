@@ -6,6 +6,7 @@ A dated record of every result, newest first. New results are added at the top a
 
 | Date | Stage | Editor | Tasks | Episodes | Valid edits | Accuracy change | Mean reward |
 |---|---|---|---|---|---|---|---|
+| 2026-12-26 | Phase D, locality on Gemma 3 1B, seed 44 | GRPO, `down_proj` scale, seed 44, own 4 episodes, replayed | 47 test | 47 | 100% | +0.38 | n/a |
 | 2026-12-26 | Phase F, TREC | Warm-up, `down_proj` scale | 50 test | 200 | 81.5% | +0.17 | n/a |
 | 2026-12-26 | Phase F, TREC | GRPO, `down_proj` scale | 50 test | 200 | 77.5% | +0.17 | n/a |
 | 2026-12-25 | Phase C, Gemma 3 1B baselines | Few-shot LoRA reference, 26 layers (no editor) | 50 test | 50 | 100% | +0.53 | n/a |
@@ -63,6 +64,33 @@ A dated record of every result, newest first. New results are added at the top a
 | 2026-12-05 | Untrained editor baseline | Untrained | 1 meta-train | 8 | 0% | 0 | n/a |
 
 Accuracy change is the accuracy of the edited target on the held-out examples minus the accuracy of the unedited target, on a scale from 0 to 1.
+
+## 2026-12-26: Phase D, Locality of the Gemma Seed 44 Editor [analysis/phase_d_gemma_locality_seeds.json, evaluation/phase_d/gemma_grpo_down_proj_seed44*]
+
+- **Question (H6).** Does the Gemma locality result also hold for the seed 44 editor, the one editor left out of the 2026-12-25 seed entry?
+- **Setup.** The same measures and replay method as the 2026-12-25 entry (`scripts/locality.py`), applied to the support-selected episodes of the Gemma seed 44 GRPO editor on the 50 `clinc150_test` tasks. The Gemma seed comparison was then recomputed with all three seeds and LoRA. Run on the Mac.
+- **Replay check.** None of the 50 edits was invalid, but 3 tasks (`clinc150_test-9`, `-25`, `-41`) did not match their saved loss on replay and were left out, so 47 tasks were used. Together with the 2 tasks already left out for LoRA, the comparison below uses the 45 tasks shared by all methods. For this reason the seed 42 and seed 43 values differ slightly from the 2026-12-25 entry, which used 48 tasks.
+- **Results.** ± is a 95% normal interval over the 45 tasks. Edit size is the norm of the edit relative to the norm of the edited weights.
+
+| Method | On-task accuracy change | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks | Edit size |
+|---|---|---|---|---|---|
+| GRPO editor, seed 42 | +0.416 ± 0.047 | +0.212 ± 0.090 | −0.074 ± 0.013 | +2.41 ± 0.87 | 0.16 |
+| GRPO editor, seed 43 | +0.377 ± 0.059 | +0.295 ± 0.124 | −0.075 ± 0.016 | +2.34 ± 0.94 | 0.15 |
+| GRPO editor, seed 44 | +0.382 ± 0.051 | +0.280 ± 0.089 | −0.091 ± 0.013 | +2.59 ± 0.84 | 0.20 |
+| LoRA, 26 layers | +0.540 ± 0.032 | −0.017 ± 0.008 | −0.044 ± 0.009 | −1.76 ± 0.33 | 0.007 |
+
+- **Paired differences, method minus the seed 42 editor.** Paired bootstrap with 10,000 resamples and Holm correction over the 9 comparisons (3 methods, 3 locality measures). Brackets give the 95% bootstrap interval.
+
+| Method | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks |
+|---|---|---|---|
+| GRPO editor, seed 43 | +0.083 [−0.011, +0.195], Holm p 0.47 | −0.000 [−0.011, +0.010], Holm p 1.00 | −0.069 [−0.899, +0.761], Holm p 1.00 |
+| GRPO editor, seed 44 | +0.068 [−0.023, +0.148], Holm p 0.50 | −0.016 [−0.029, −0.004], Holm p 0.08 | +0.175 [−0.675, +1.008], Holm p 1.00 |
+| LoRA, 26 layers | −0.228 [−0.325, −0.147], Holm p 0.002 | +0.030 [+0.014, +0.046], Holm p 0.003 | −4.177 [−5.142, −3.303], Holm p 0.002 |
+
+- **Reading.**
+  - **The seed does not change locality on Gemma.** Neither seed 43 nor seed 44 differs significantly from seed 42 on any measure. The closest case is the unrelated-task accuracy of seed 44, which is 0.016 lower; its bootstrap interval excludes zero, but the difference is not significant after the Holm correction, and it is small next to the gap to LoRA.
+  - **H6.** On Gemma, LoRA remains more local than the editor on all three measures, now for all three editor seeds. With the 2026-12-25 entry, the locality conclusion holds for every editor seed on both targets.
+- **Limits.** 3 seed 44 tasks failed the replay check, and the cause was not examined. The limits of the earlier locality entries apply: short AG News texts as general text, and 8 TREC tasks with the same prompt format as unrelated tasks.
 
 ## 2026-12-26: Phase F, the Retrained Editors on TREC [analysis/phase_f_trec.json]
 

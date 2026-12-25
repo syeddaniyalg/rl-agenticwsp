@@ -1,0 +1,20 @@
+kernel_config: configs/kernel.yaml
+tasks_config: configs/tasks.yaml
+task_set: clinc150_test
+general_source: ag_news
+general_texts: 64
+general_tokens: 128
+unrelated_set: trec_test
+unrelated_tasks: 8
+loss_tolerance: 0.01
+methods:
+  factor_0.25:
+    records: results/evaluation/phase_g/recipe_0.25_select.jsonl
+  factor_0.5:
+    records: results/evaluation/phase_g/recipe_0.5_select.jsonl
+  factor_1.0:
+    records: results/evaluation/phase_g/recipe_1.0_select.jsonl
+  factor_2.0:
+    records: results/evaluation/phase_g/recipe_2.0_select.jsonl
+  factor_4.0:
+    records: results/evaluation/phase_g/recipe_4.0_select.jsonl
