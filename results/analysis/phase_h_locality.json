@@ -1,0 +1,368 @@
+{
+  "tasks": [
+    "clinc150_test-0",
+    "clinc150_test-1",
+    "clinc150_test-10",
+    "clinc150_test-11",
+    "clinc150_test-12",
+    "clinc150_test-13",
+    "clinc150_test-14",
+    "clinc150_test-15",
+    "clinc150_test-16",
+    "clinc150_test-17",
+    "clinc150_test-18",
+    "clinc150_test-19",
+    "clinc150_test-2",
+    "clinc150_test-20",
+    "clinc150_test-21",
+    "clinc150_test-22",
+    "clinc150_test-23",
+    "clinc150_test-24",
+    "clinc150_test-25",
+    "clinc150_test-26",
+    "clinc150_test-27",
+    "clinc150_test-28",
+    "clinc150_test-29",
+    "clinc150_test-3",
+    "clinc150_test-30",
+    "clinc150_test-31",
+    "clinc150_test-32",
+    "clinc150_test-33",
+    "clinc150_test-34",
+    "clinc150_test-35",
+    "clinc150_test-36",
+    "clinc150_test-37",
+    "clinc150_test-38",
+    "clinc150_test-39",
+    "clinc150_test-4",
+    "clinc150_test-40",
+    "clinc150_test-41",
+    "clinc150_test-42",
+    "clinc150_test-43",
+    "clinc150_test-44",
+    "clinc150_test-45",
+    "clinc150_test-46",
+    "clinc150_test-47",
+    "clinc150_test-48",
+    "clinc150_test-49",
+    "clinc150_test-5",
+    "clinc150_test-6",
+    "clinc150_test-7",
+    "clinc150_test-8",
+    "clinc150_test-9"
+  ],
+  "methods": {
+    "editor_half": {
+      "accuracy_change": {
+        "mean": 0.3991,
+        "ci95": 0.045075479000351304,
+        "tasks": 50
+      },
+      "general_loss_change": {
+        "mean": 0.03750446421131782,
+        "ci95": 0.013177941845295965,
+        "tasks": 50
+      },
+      "unrelated_accuracy_change": {
+        "mean": -0.02045833333333334,
+        "ci95": 0.007765733313016156,
+        "tasks": 50
+      },
+      "unrelated_loss_change": {
+        "mean": 0.16216604765256254,
+        "ci95": 0.08444260125306152,
+        "tasks": 50
+      }
+    },
+    "editor": {
+      "accuracy_change": {
+        "mean": 0.4880333333333333,
+        "ci95": 0.03583376386718103,
+        "tasks": 50
+      },
+      "general_loss_change": {
+        "mean": 0.18072164963862225,
+        "ci95": 0.07399640416776312,
+        "tasks": 50
+      },
+      "unrelated_accuracy_change": {
+        "mean": -0.07608333333333334,
+        "ci95": 0.012282312938168897,
+        "tasks": 50
+      },
+      "unrelated_loss_change": {
+        "mean": 0.8233110155661902,
+        "ci95": 0.3117963988538201,
+        "tasks": 50
+      }
+    },
+    "recipe_half": {
+      "accuracy_change": {
+        "mean": 0.45056666666666667,
+        "ci95": 0.038441054188342844,
+        "tasks": 50
+      },
+      "general_loss_change": {
+        "mean": 0.09660391579064936,
+        "ci95": 0.01822858248314137,
+        "tasks": 50
+      },
+      "unrelated_accuracy_change": {
+        "mean": -0.019583333333333338,
+        "ci95": 0.005394493076791883,
+        "tasks": 50
+      },
+      "unrelated_loss_change": {
+        "mean": 0.15833415892130392,
+        "ci95": 0.028443900687860128,
+        "tasks": 50
+      }
+    },
+    "lora_24": {
+      "accuracy_change": {
+        "mean": 0.4961666666666667,
+        "ci95": 0.035156605195736525,
+        "tasks": 50
+      },
+      "general_loss_change": {
+        "mean": 0.009498062550411692,
+        "ci95": 0.0020046835628645654,
+        "tasks": 50
+      },
+      "unrelated_accuracy_change": {
+        "mean": -0.02408333333333334,
+        "ci95": 0.005355444789080444,
+        "tasks": 50
+      },
+      "unrelated_loss_change": {
+        "mean": 3.7291013280522414,
+        "ci95": 0.2870815897908358,
+        "tasks": 50
+      }
+    },
+    "lora_layer18": {
+      "accuracy_change": {
+        "mean": 0.5138,
+        "ci95": 0.031490982017784774,
+        "tasks": 50
+      },
+      "general_loss_change": {
+        "mean": 0.028129629974886362,
+        "ci95": 0.0032184049451879347,
+        "tasks": 50
+      },
+      "unrelated_accuracy_change": {
+        "mean": -0.018333333333333337,
+        "ci95": 0.005666446074137748,
+        "tasks": 50
+      },
+      "unrelated_loss_change": {
+        "mean": 2.404502249599199,
+        "ci95": 0.23821754157912345,
+        "tasks": 50
+      }
+    }
+  },
+  "paired_vs_editor_half": {
+    "editor": {
+      "general_loss_change": {
+        "mean": 0.14321718542730444,
+        "ci95": 0.061530203219605666,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          0.0899107952443407,
+          0.21031903732351892
+        ],
+        "p_value": 0.00019998000199980003,
+        "p_holm": 0.0023997600239976003,
+        "holm_ci": [
+          0.07372406578714932,
+          0.24582285613492894
+        ],
+        "significant": true
+      },
+      "unrelated_accuracy_change": {
+        "mean": -0.055624999999999994,
+        "ci95": 0.008528844033956508,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          -0.06404166666666666,
+          -0.04691666666666666
+        ],
+        "p_value": 0.00019998000199980003,
+        "p_holm": 0.0023997600239976003,
+        "holm_ci": [
+          -0.06741666666666667,
+          -0.04341666666666666
+        ],
+        "significant": true
+      },
+      "unrelated_loss_change": {
+        "mean": 0.6611449679136276,
+        "ci95": 0.2356883850931334,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          0.4556770191251611,
+          0.9197961245331292
+        ],
+        "p_value": 0.00019998000199980003,
+        "p_holm": 0.0023997600239976003,
+        "holm_ci": [
+          0.3875796118974686,
+          1.0538696386056643
+        ],
+        "significant": true
+      }
+    },
+    "recipe_half": {
+      "general_loss_change": {
+        "mean": 0.05909945157933155,
+        "ci95": 0.02036578449818269,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          0.03897174843016733,
+          0.07914505572530599
+        ],
+        "p_value": 0.00019998000199980003,
+        "p_holm": 0.0023997600239976003,
+        "holm_ci": [
+          0.03150893149522384,
+          0.0887757728238154
+        ],
+        "significant": true
+      },
+      "unrelated_accuracy_change": {
+        "mean": 0.0008750000000000013,
+        "ci95": 0.008240573908007458,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          -0.006874999999999999,
+          0.009291666666666669
+        ],
+        "p_value": 0.8707129287071292,
+        "p_holm": 1.0,
+        "holm_ci": [
+          -0.007833333333333333,
+          0.010541666666666666
+        ],
+        "significant": false
+      },
+      "unrelated_loss_change": {
+        "mean": -0.0038318887312586013,
+        "ci95": 0.08328591665598944,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          -0.09649431217492868,
+          0.059319873427351316
+        ],
+        "p_value": 0.9987001299870013,
+        "p_holm": 1.0,
+        "holm_ci": [
+          -0.09649431217492868,
+          0.059319873427351316
+        ],
+        "significant": false
+      }
+    },
+    "lora_24": {
+      "general_loss_change": {
+        "mean": -0.02800640166090613,
+        "ci95": 0.012653182643375852,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          -0.041602332834497574,
+          -0.016520782522780823
+        ],
+        "p_value": 0.00019998000199980003,
+        "p_holm": 0.0023997600239976003,
+        "holm_ci": [
+          -0.047469538301331174,
+          -0.012914120462567241
+        ],
+        "significant": true
+      },
+      "unrelated_accuracy_change": {
+        "mean": -0.003624999999999998,
+        "ci95": 0.010083273966767385,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          -0.013166666666666667,
+          0.006750000000000001
+        ],
+        "p_value": 0.46515348465153483,
+        "p_holm": 1.0,
+        "holm_ci": [
+          -0.01558333333333333,
+          0.009916666666666666
+        ],
+        "significant": false
+      },
+      "unrelated_loss_change": {
+        "mean": 3.566935280399679,
+        "ci95": 0.3105345048685035,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          3.2530700860038713,
+          3.8639104834495663
+        ],
+        "p_value": 0.00019998000199980003,
+        "p_holm": 0.0023997600239976003,
+        "holm_ci": [
+          3.1369066526267653,
+          3.975174423419329
+        ],
+        "significant": true
+      }
+    },
+    "lora_layer18": {
+      "general_loss_change": {
+        "mean": -0.009374834236431458,
+        "ci95": 0.012857733919877802,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          -0.022905859260428745,
+          0.002323279423111604
+        ],
+        "p_value": 0.128987101289871,
+        "p_holm": 0.644935506449355,
+        "holm_ci": [
+          -0.028243883725319368,
+          0.005366743901483862
+        ],
+        "significant": false
+      },
+      "unrelated_accuracy_change": {
+        "mean": 0.0021250000000000015,
+        "ci95": 0.008614780741389895,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          -0.006291666666666667,
+          0.010625
+        ],
+        "p_value": 0.6251374862513749,
+        "p_holm": 1.0,
+        "holm_ci": [
+          -0.007916666666666666,
+          0.012624999999999999
+        ],
+        "significant": false
+      },
+      "unrelated_loss_change": {
+        "mean": 2.2423362019466366,
+        "ci95": 0.2633142485716134,
+        "tasks": 50,
+        "bootstrap_ci95": [
+          1.9790676268288871,
+          2.4948546141124925
+        ],
+        "p_value": 0.00019998000199980003,
+        "p_holm": 0.0023997600239976003,
+        "holm_ci": [
+          1.892131493618048,
+          2.575326992650358
+        ],
+        "significant": true
+      }
+    }
+  }
+}
