@@ -32,6 +32,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--method", required=True, help="A method name from the config, such as grpo_down_proj or lora_24.")
     parser.add_argument("--tasks", type=int, default=50)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--shrink", type=float, default=1.0, help="Multiply each replayed edit by this factor before measuring it.")
     return parser.parse_args()
 
 
@@ -80,7 +81,7 @@ def probe(target, probes: dict, edits) -> dict:
     return {"general_loss": text_loss(target, probes["general"], edits), "unrelated_accuracy": unrelated["accuracy"], "unrelated_loss": unrelated["loss"]}
 
 
-def replay(server: KernelServer, task, session: dict) -> tuple:
+def replay(server: KernelServer, task, session: dict, shrink: float) -> tuple:
     server.start_episode(task_codes(task), examples_of(task.few_shot), 1)
     try:
         state = server.episode.sessions[0]
@@ -88,6 +89,11 @@ def replay(server: KernelServer, task, session: dict) -> tuple:
             if turn["code"] is not None and not state.finished:
                 server.execute(0, turn["code"])
         scores = server.score(examples_of(task.held_out))
+        if shrink != 1.0 and scores["sessions"][0]["valid"]:
+            recorded_loss = scores["sessions"][0]["loss"]
+            state.edits.factors = {name: (u * shrink, v) for name, (u, v) in state.edits.factors.items()}
+            scores = server.score(examples_of(task.held_out))
+            scores["sessions"][0]["unshrunk_loss"] = recorded_loss
     finally:
         server.end_episode()
     return state.edits, scores["base"], scores["sessions"][0]
@@ -104,7 +110,7 @@ def retrain(target, task, chosen: dict, layers: list[int] | None) -> tuple:
 def matches(recorded: dict, replayed: dict, tolerance: float) -> bool:
     if recorded["valid"] != replayed["valid"]:
         return False
-    return not recorded["valid"] or abs(recorded["loss"] - replayed["loss"]) <= tolerance
+    return not recorded["valid"] or abs(recorded["loss"] - replayed.get("unshrunk_loss", replayed["loss"])) <= tolerance
 
 
 def task_record(target, task, method: str, edits, base: dict, score: dict, recorded: dict, probes: dict, tolerance: float) -> dict:
@@ -142,10 +148,12 @@ def live_metrics(records: list[dict]) -> dict:
     return shown
 
 
-def editor(config: dict, method: dict, target):
+def editor(config: dict, method: dict, target, shrink: float):
     if "lora_config" not in method:
         server = KernelServer(target, {key: load_config(Path(config["kernel_config"]))[key] for key in SERVER_KEYS})
-        return lambda task, session: replay(server, task, session)
+        return lambda task, session: replay(server, task, session, shrink)
+    if shrink != 1.0:
+        raise ValueError("--shrink applies only to replayed edits, not to LoRA methods.")
     lora = load_config(Path(method["lora_config"]))
     summary = Path(lora["search_output"]).with_name(Path(lora["search_output"]).stem + "_summary.json")
     chosen = json.loads(summary.read_text(encoding="utf-8"))["chosen"]
@@ -164,7 +172,7 @@ def run(args: argparse.Namespace, config: dict) -> list[dict]:
     probes = {"general": general_sequences(target, config),
               "unrelated": task_set(config, config["unrelated_set"], config["unrelated_tasks"])}
     probes["base"] = probe(target, probes, None)
-    make_edit = editor(config, method, target)
+    make_edit = editor(config, method, target, args.shrink)
     with tqdm(tasks, desc=f"locality {args.method}") as bar:
         for task in bar:
             start = time.perf_counter()
