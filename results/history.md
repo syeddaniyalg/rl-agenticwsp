@@ -6,6 +6,13 @@ A dated record of every result, newest first. New results are added at the top a
 
 | Date | Stage | Editor | Tasks | Episodes | Valid edits | Accuracy change | Mean reward |
 |---|---|---|---|---|---|---|---|
+| 2026-12-26 | Phase G, edit-size sweep, CLINC150 | Scripted recipe, `down_proj` scale, factor 4.0, selected from 14, 16, 18, 20 (no editor) | 50 test | 50 | 100% | +0.02 | n/a |
+| 2026-12-26 | Phase G, edit-size sweep, CLINC150 | Scripted recipe, `down_proj` scale, factor 2.0, selected from 14, 16, 18, 20 (no editor) | 50 test | 50 | 100% | +0.39 | n/a |
+| 2026-12-26 | Phase G, edit-size sweep, CLINC150 | Scripted recipe, `down_proj` scale, factor 1.0, selected from 14, 16, 18, 20 (no editor) | 50 test | 50 | 100% | +0.50 | n/a |
+| 2026-12-26 | Phase G, edit-size sweep, CLINC150 | Scripted recipe, `down_proj` scale, factor 0.5, selected from 14, 16, 18, 20 (no editor) | 50 test | 50 | 100% | +0.45 | n/a |
+| 2026-12-26 | Phase G, edit-size sweep, CLINC150 | Scripted recipe, `down_proj` scale, factor 0.25, selected from 14, 16, 18, 20 (no editor) | 50 test | 50 | 100% | +0.33 | n/a |
+| 2026-12-26 | Phase F, AG News | Warm-up, `down_proj` scale | 50 test | 200 | 76.0% | +0.06 | n/a |
+| 2026-12-26 | Phase F, AG News | GRPO, `down_proj` scale | 50 test | 200 | 79.5% | +0.08 | n/a |
 | 2026-12-26 | Phase D, locality on Gemma 3 1B, seed 44 | GRPO, `down_proj` scale, seed 44, own 4 episodes, replayed | 47 test | 47 | 100% | +0.38 | n/a |
 | 2026-12-26 | Phase F, TREC | Warm-up, `down_proj` scale | 50 test | 200 | 81.5% | +0.17 | n/a |
 | 2026-12-26 | Phase F, TREC | GRPO, `down_proj` scale | 50 test | 200 | 77.5% | +0.17 | n/a |
@@ -64,6 +71,65 @@ A dated record of every result, newest first. New results are added at the top a
 | 2026-12-05 | Untrained editor baseline | Untrained | 1 meta-train | 8 | 0% | 0 | n/a |
 
 Accuracy change is the accuracy of the edited target on the held-out examples minus the accuracy of the unedited target, on a scale from 0 to 1.
+
+## 2026-12-26: Phase G, Edit-Size Sweep of the Scripted Recipe [analysis/phase_g_sweep.json, analysis/phase_g_locality.json, evaluation/phase_g/*]
+
+- **Question (H6).** How do the on-task gain and the harm outside the task change with the size of the edit?
+- **Method.** The scripted recipe with the `down_proj` scale rule was run on the 50 `clinc150_test` tasks with one fixed scale factor at a time (0.25, 0.5, 1.0, 2.0, 4.0) instead of the usual search over these factors (`scripts/run_phase_g.ps1`, `configs/sweep.yaml`, and the new `--factors` option of `scripts/make_demos.py`). For each task the recipe was applied at layers 14, 16, 18, and 20, and the layer with the best support score was kept. The kept edits were then measured with the locality measures of the Phase D entries (`configs/locality_sweep.yaml`). Factor 1.0 is the reference, since it is the factor the Qwen editors choose most often. Run on the PC.
+- **Replay check.** All 250 kept edits were valid and matched their saved loss on replay.
+- **Results.** ± is a 95% normal interval over the 50 tasks. Edit size is the norm of the edit relative to the norm of the edited weights.
+
+| Factor | Edit size | On-task accuracy change | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks |
+|---|---|---|---|---|---|
+| 0.25 | 0.12 | +0.325 ± 0.041 | +0.025 ± 0.005 | −0.008 ± 0.004 | +0.03 ± 0.01 |
+| 0.5 | 0.24 | +0.451 ± 0.038 | +0.097 ± 0.018 | −0.020 ± 0.005 | +0.16 ± 0.03 |
+| 1.0 | 0.45 | +0.503 ± 0.034 | +0.245 ± 0.082 | −0.079 ± 0.012 | +0.76 ± 0.15 |
+| 2.0 | 0.68 | +0.391 ± 0.057 | +0.340 ± 0.315 | −0.096 ± 0.014 | +1.49 ± 0.46 |
+| 4.0 | 1.37 | +0.020 ± 0.065 | +0.920 ± 0.273 | −0.168 ± 0.004 | +6.60 ± 1.12 |
+
+- **Paired differences, factor minus factor 1.0.** Paired bootstrap with 10,000 resamples and Holm correction (4 comparisons for accuracy, 12 for the locality measures). Brackets give the 95% bootstrap interval.
+
+| Factor | On-task accuracy change | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks |
+|---|---|---|---|---|
+| 0.25 | −0.178 [−0.219, −0.135], Holm p 0.001 | −0.220 [−0.305, −0.147], Holm p 0.002 | +0.071 [+0.059, +0.083], Holm p 0.002 | −0.722 [−0.880, −0.584], Holm p 0.002 |
+| 0.5 | −0.052 [−0.084, −0.021], Holm p 0.001 | −0.148 [−0.226, −0.078], Holm p 0.002 | +0.059 [+0.047, +0.071], Holm p 0.002 | −0.598 [−0.746, −0.464], Holm p 0.002 |
+| 2.0 | −0.112 [−0.167, −0.062], Holm p 0.001 | +0.095 [−0.109, +0.413], Holm p 0.62 | −0.017 [−0.032, −0.002], Holm p 0.05 | +0.732 [+0.361, +1.159], Holm p 0.002 |
+| 4.0 | −0.483 [−0.543, −0.424], Holm p 0.001 | +0.675 [+0.421, +0.993], Holm p 0.002 | −0.090 [−0.100, −0.079], Holm p 0.002 | +5.842 [+4.835, +6.881], Holm p 0.002 |
+
+- **Reading.**
+  - **The gain peaks at factor 1.0.** Every other factor gives a significantly smaller gain. Factor 4.0 removes the gain almost completely.
+  - **The harm grows with the edit size.** Factors 0.25 and 0.5 cause significantly less harm than factor 1.0 on all three measures, and factors 2.0 and 4.0 cause more.
+  - **Gain against harm.** Factor 0.5 keeps 90% of the gain of factor 1.0 (+0.451 against +0.503) while its harm is two to five times smaller on the three measures.
+  - **Comparison with LoRA (not tested).** In the 2026-12-25 locality entry, on the same 50 tasks, the two LoRA references changed the unrelated-task accuracy by −0.024 and −0.018, the unrelated-task loss by +3.73 and +2.40, and the general-text loss by +0.009 and +0.028. Factor 0.5 is close to LoRA on unrelated-task accuracy and far lower on unrelated-task loss, while LoRA remains lower on general-text loss. These values come from separate runs, and no paired test between them was made.
+  - **H6.** Much of the locality gap between the editor and LoRA follows from the size of the edit that the editor chooses. A smaller edit trades a small part of the gain for a large reduction of the harm.
+- **Limits.** The sweep uses the scripted recipe, not the editor, and only Qwen3.5-0.8B on CLINC150. The limits of the earlier locality entries apply.
+
+## 2026-12-26: Phase F, the Retrained Editors on AG News [analysis/phase_f_ag_news.json]
+
+- **Question.** The same as the TREC entry below: do the editors trained with the `down_proj` scale rule (Phase C, seed 42) work on AG News, and does GRPO help there?
+- **Method.** The same as the TREC entry, on the 50 `ag_news_test` tasks with 4 episodes each, compared with the Phase B results on the same tasks. The GRPO editor failed twice on this set before it finished on the third attempt; the cause was not examined. The warm-up run was stopped once at 46 tasks and resumed.
+
+| Method | Valid edits | Accuracy change | Difference from new GRPO | Holm p |
+|---|---|---|---|---|
+| New GRPO editor | 79.5% | +0.080 | reference | n/a |
+| New warm-up editor | 76.0% | +0.063 | −0.017 | 0.12 |
+| New GRPO editor, best of 4 | 98% | +0.139 | +0.059 | 0.002 |
+| New warm-up editor, best of 4 | 100% | +0.118 | +0.038 | 0.004 |
+| Earlier GRPO editor (Phase B) | 94% | +0.046 | −0.034 | 0.03 |
+| Earlier GRPO editor, best of 4 | 100% | +0.089 | +0.009 | 1.00 |
+| Scripted recipe, best of 8 layers | 100% | +0.141 | +0.061 | 0.002 |
+| Scripted recipe, best of 4 layers | 100% | +0.128 | +0.048 | 0.002 |
+| In-context learning | n/a | +0.077 | −0.003 | 1.00 |
+| LoRA, 24 matrices | 100% | +0.097 | +0.016 | 0.62 |
+| LoRA, layer 18 | 100% | +0.107 | +0.027 | 0.08 |
+
+- **Reading.**
+  - **GRPO does not help significantly on AG News.** The GRPO editor is 0.017 above the warm-up editor, but the difference is not significant after the Holm correction.
+  - **The scale rule helps on AG News.** Unlike on TREC, the new GRPO editor is significantly above the earlier Phase B editor on single episodes, and its best-of-4 score (+0.139) is well above the earlier editor's (+0.089), although this last pair was not tested directly.
+  - **The new editors again fail more often** than on CLINC150 (76% to 80% valid edits), as on TREC.
+  - **After selection the editor matches the scripted recipe** (+0.139 against +0.141). On single episodes it is level with in-context learning and with both LoRA references. The best-of-4 editor is above these references, but these pairs were not tested directly.
+  - AG News remains the hardest of the three datasets: every method gains much less than on CLINC150 or TREC.
+- **Note.** One task of the new GRPO editor has no valid edit in any of its 4 episodes, so its edit size and reward are missing (49 of 50 tasks).
 
 ## 2026-12-26: Phase D, Locality of the Gemma Seed 44 Editor [analysis/phase_d_gemma_locality_seeds.json, evaluation/phase_d/gemma_grpo_down_proj_seed44*]
 
