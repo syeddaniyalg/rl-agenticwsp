@@ -81,3 +81,45 @@ This file compares the original proposal (`Group19_ProjectProposal.pdf`) with wh
 3. **Weight-space awareness.**
    - Partial transfer to Gemma 3 1B: ΔAcc +0.33 raw and +0.40 with selection. In-context learning and LoRA reach +0.51 to +0.53 (`results/analysis/phase_c_gemma_baselines.json`).
    - Transfer only worked after the edit-size rule was corrected (`results/analysis/phase_c_gemma_scale.json`).
+
+## 6. The updated architecture figure (`architecture.tex`)
+
+`architecture.tex` sits in the parent folder, outside this repository. It is a newer version of the proposal's Figure 1.
+
+### 6.1 Changes from the proposal's figure
+
+The new figure already shows these changes:
+
+| Element | Proposal Figure 1 | `architecture.tex` | Matches the code |
+|---|---|---|---|
+| Reference policy | The initial editor | π_ref ← SFT(demos), the warm-up policy | Yes (`reference_adapter` in `configs/grpo*.yaml`) |
+| Weight update | A general ΔW | Low-rank ΔW = UVᵀ | Yes (rank ≤ 8) |
+| Reward | Held-out ΔL_CE only | ΔL_CE or ΔAcc, with R_fail if invalid | Yes (`reward: loss` or `accuracy`) |
+| Locality | Not shown | Scaled edits θ_α = θ + αΔW, α ∈ (0, 1], scored on general text and unrelated tasks | Yes (`scripts/locality.py --shrink`, α ∈ {0.25, 0.5, 0.75, 1}) |
+| Training scope | Not marked | GRPO marked as training only | Yes |
+
+### 6.2 Where the figure does not match the code
+
+1. **Initial editor policy.**
+   - The figure shows the warm-up policy only as π_ref.
+   - In the code, the trainable editor φ also starts from the warm-up adapter (`scripts/train_grpo.py`, line 132).
+   - The figure should show φ₀ ← SFT(demos) as well.
+2. **What the editor sees.**
+   - The figure gives the editor D_fs = {(X_j, Y*_j)}.
+   - The prompt also contains the base model's answer for each few-shot example ("model says: …", `agent/prompt.py`, `example_lines`). The editor therefore sees the triples (X, Y*, Y), as in the proposal.
+3. **Optimizer.**
+   - The figure writes the update as plain gradient descent, φ ← φ − η∇L.
+   - The code uses AdamW with lr 1e-5 and gradient clipping at 1.0 (`scripts/train_grpo.py`, line 135).
+4. **Range of α.**
+   - The figure limits α to (0, 1].
+   - This holds for the editor's edits. The recipe sweep (Phase G) also used factors 2 and 4, and those cannot be drawn with this range.
+5. **Details that are not shown.** These are simplifications, not errors:
+   - the reward clip (±1.15 or ±1.0);
+   - edits restricted to `down_proj` with rank ≤ 8;
+   - H_max = 12 and S = 8;
+   - support-loss selection of the best of 4 sessions at evaluation;
+   - the KL estimator used in the code (k3: exp(ref − cur) − (ref − cur) − 1).
+6. **Notation.**
+   - The figure indexes few-shot examples with j and trajectories with i.
+   - The proposal uses i for few-shot examples and j for held-out examples.
+   - The report should use one convention throughout.
