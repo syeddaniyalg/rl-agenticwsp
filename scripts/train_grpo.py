@@ -37,7 +37,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def grpo_settings(config: dict) -> GrpoSettings:
-    return GrpoSettings(**{key: config[key] for key in GrpoSettings.__dataclass_fields__})
+    return GrpoSettings(**{key: config[key] for key in GrpoSettings.__dataclass_fields__ if key in config})
 
 
 def meta_train_tasks(config: dict, start: int, count: int) -> list:
@@ -81,7 +81,7 @@ def train_step(step: int, editor: Editor, runner: EpisodeRunner, optimizer, task
     for task in tasks:
         result = runner.run_group(task, settings.group_size)
         torch.cuda.empty_cache()
-        group = group_rewards(result, settings.reward_clip)
+        group = group_rewards(result, settings.reward_clip, settings.reward)
         append_json(episodes, episode_record(step, result, group))
         scores = [result.scores["sessions"][trajectory.session] for trajectory in result.trajectories]
         rewards += group

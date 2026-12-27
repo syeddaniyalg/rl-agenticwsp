@@ -19,15 +19,26 @@ class GrpoSettings:
     clip: float
     epsilon: float
     reward_clip: float
+    reward: str = "loss"
 
 
-def group_rewards(result: GroupResult, reward_clip: float) -> list[float]:
+def session_reward(score: dict, base_accuracy: float, reward: str) -> float:
+    if reward == "accuracy":
+        return score["accuracy"] - base_accuracy
+    return score["reward"]
+
+
+def group_rewards(result: GroupResult, reward_clip: float, reward: str = "loss") -> list[float]:
+    if reward not in ("loss", "accuracy"):
+        raise ValueError(f"unknown reward '{reward}', expected 'loss' or 'accuracy'")
     sessions = result.scores["sessions"]
+    base_accuracy = result.scores["base"]["accuracy"]
     rewards = []
     for trajectory in result.trajectories:
         score = sessions[trajectory.session]
         valid = score["valid"] and math.isfinite(score["reward"])
-        rewards.append(max(-reward_clip, min(reward_clip, score["reward"])) if valid else -reward_clip)
+        value = session_reward(score, base_accuracy, reward) if valid else -reward_clip
+        rewards.append(max(-reward_clip, min(reward_clip, value)))
     return rewards
 
 

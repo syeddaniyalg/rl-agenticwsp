@@ -6,6 +6,11 @@ A dated record of every result, newest first. New results are added at the top a
 
 | Date | Stage | Editor | Tasks | Episodes | Valid edits | Accuracy change | Mean reward |
 |---|---|---|---|---|---|---|---|
+| 2026-12-27 | Phase H2, locality on CLINC150, edit × 0.25 | GRPO, `down_proj` scale, own 4 episodes, replayed, edit multiplied by 0.25 | 50 test | 50 | 100% | +0.26 | n/a |
+| 2026-12-27 | Phase H2, locality on CLINC150, edit × 0.75 | GRPO, `down_proj` scale, own 4 episodes, replayed, edit multiplied by 0.75 | 50 test | 50 | 100% | +0.46 | n/a |
+| 2026-12-27 | Phase I, CLINC150 | GRPO, `down_proj` scale, accuracy reward | 50 test | 200 | 94.0% | +0.42 | n/a |
+| 2026-12-27 | Phase I, GRPO training, 60 steps | Warm-up, then GRPO with accuracy reward, `down_proj` scale | 120 meta-train | 960 | 97.3% | +0.46 | 0.42 (accuracy, clipped) |
+| 2026-12-27 | Phase H, locality on Gemma 3 1B, edit halved | GRPO, `down_proj` scale, own 4 episodes, replayed, edit multiplied by 0.5 | 50 test | 50 | 100% | +0.31 | n/a |
 | 2026-12-27 | Phase H, locality on CLINC150, edit halved | GRPO, `down_proj` scale, own 4 episodes, replayed, edit multiplied by 0.5 | 50 test | 50 | 100% | +0.40 | n/a |
 | 2026-12-26 | Phase G, edit-size sweep, CLINC150 | Scripted recipe, `down_proj` scale, factor 4.0, selected from 14, 16, 18, 20 (no editor) | 50 test | 50 | 100% | +0.02 | n/a |
 | 2026-12-26 | Phase G, edit-size sweep, CLINC150 | Scripted recipe, `down_proj` scale, factor 2.0, selected from 14, 16, 18, 20 (no editor) | 50 test | 50 | 100% | +0.39 | n/a |
@@ -72,6 +77,95 @@ A dated record of every result, newest first. New results are added at the top a
 | 2026-12-05 | Untrained editor baseline | Untrained | 1 meta-train | 8 | 0% | 0 | n/a |
 
 Accuracy change is the accuracy of the edited target on the held-out examples minus the accuracy of the unedited target, on a scale from 0 to 1.
+
+## 2026-12-27: Phase H2, the Editor's Edits at Several Sizes [analysis/phase_h2_shrinks.json, analysis/phase_h2_shrinks_vs_lora.json, evaluation/phase_h/clinc_grpo_down_proj_shrink*]
+
+- **Question (H6).** Phase H measured the editor's edits at half size. How do the gain and the harm change across more sizes, and at which size is the editor as local as LoRA?
+- **Method.** The same as the Qwen Phase H entry, with the replayed edits multiplied by 0.75 and by 0.25 (`scripts/run_phase_h2.ps1`). These two runs were combined with the full-size edits (Phase D) and the half-size edits (Phase H) on the same 50 `clinc150_test` tasks. Two comparisons were made: one with the full-size edit as the reference, and one with LoRA on layer 18 as the reference, so that each edit size is tested against LoRA. Run on the PC.
+- **Replay check.** All 100 new edits matched their saved loss and were valid.
+- **Results.** ± is a 95% normal interval over the 50 tasks.
+
+| Method | Edit size | On-task accuracy change | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks |
+|---|---|---|---|---|---|
+| Full edit | 0.40 | +0.488 ± 0.036 | +0.181 ± 0.074 | −0.076 ± 0.012 | +0.82 ± 0.31 |
+| Edit × 0.75 | 0.30 | +0.464 ± 0.039 | +0.093 ± 0.035 | −0.048 ± 0.011 | +0.42 ± 0.19 |
+| Edit × 0.5 | 0.20 | +0.399 ± 0.045 | +0.038 ± 0.013 | −0.020 ± 0.008 | +0.16 ± 0.08 |
+| Edit × 0.25 | 0.10 | +0.263 ± 0.047 | +0.009 ± 0.003 | −0.003 ± 0.002 | +0.03 ± 0.02 |
+| LoRA, layer 18 | 0.088 | +0.514 ± 0.031 | +0.028 ± 0.003 | −0.018 ± 0.006 | +2.40 ± 0.24 |
+| LoRA, 24 layers | 0.010 | +0.496 ± 0.035 | +0.009 ± 0.002 | −0.024 ± 0.005 | +3.73 ± 0.29 |
+
+- **Paired differences, method minus the full-size edit.** Paired bootstrap with 10,000 resamples and Holm correction over the 9 comparisons (3 sizes, 3 locality measures). Brackets give the 95% bootstrap interval. A negative value for the two loss measures and a positive value for unrelated-task accuracy mean less harm than the full-size edit.
+
+| Method | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks |
+|---|---|---|---|
+| Edit × 0.75 | −0.088 [−0.132, −0.055], Holm p 0.002 | +0.028 [+0.023, +0.034], Holm p 0.002 | −0.398 [−0.541, −0.281], Holm p 0.002 |
+| Edit × 0.5 | −0.143 [−0.211, −0.091], Holm p 0.002 | +0.056 [+0.047, +0.064], Holm p 0.002 | −0.661 [−0.912, −0.459], Holm p 0.002 |
+| Edit × 0.25 | −0.172 [−0.251, −0.109], Holm p 0.002 | +0.073 [+0.062, +0.085], Holm p 0.002 | −0.791 [−1.107, −0.540], Holm p 0.002 |
+
+- **Paired differences, method minus LoRA on layer 18.** Holm correction over the 15 comparisons (5 methods, 3 locality measures). A negative value for the two loss measures and a positive value for unrelated-task accuracy mean less harm than LoRA on layer 18.
+
+| Method | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks |
+|---|---|---|---|
+| Full edit | +0.153 [+0.089, +0.233], Holm p 0.003 | −0.058 [−0.070, −0.045], Holm p 0.003 | −1.581 [−1.981, −1.115], Holm p 0.003 |
+| Edit × 0.75 | +0.064 [+0.034, +0.102], Holm p 0.003 | −0.029 [−0.041, −0.018], Holm p 0.003 | −1.980 [−2.294, −1.639], Holm p 0.003 |
+| Edit × 0.5 | +0.009 [−0.002, +0.023], Holm p 0.26 | −0.002 [−0.011, +0.006], Holm p 0.63 | −2.242 [−2.497, −1.980], Holm p 0.003 |
+| Edit × 0.25 | −0.019 [−0.023, −0.016], Holm p 0.003 | +0.015 [+0.010, +0.021], Holm p 0.003 | −2.372 [−2.614, −2.135], Holm p 0.003 |
+| LoRA, 24 layers | −0.019 [−0.022, −0.015], Holm p 0.003 | −0.006 [−0.012, +0.001], Holm p 0.25 | +1.325 [+1.042, +1.608], Holm p 0.003 |
+
+- **Reading.**
+  - **The gain and the harm fall together as the edit shrinks.** Every smaller size causes significantly less harm than the full-size edit on all three measures. The on-task gain falls from +0.488 to +0.464, +0.399, and +0.263.
+  - **Factor 0.75 is the cheapest reduction.** It keeps 95% of the gain and about halves the harm on all three measures.
+  - **Against LoRA on layer 18.** At full size and at 0.75, the editor causes more harm on general text and unrelated-task accuracy and less on unrelated-task loss. At 0.5 it is level on the first two and better on the third. At 0.25 it causes significantly less harm than LoRA on all three measures.
+  - **H6.** The editor can be made as local as LoRA, or more local, by shrinking its edit. The price is on-task accuracy: at 0.25 the gain is about half of the gain of LoRA (+0.263 against +0.514).
+- **Limits.** The on-task accuracy differences were not tested in pairs. Only Qwen3.5-0.8B was measured at these sizes; the Gemma runs (`scripts/run_phase_h2_gemma_mac.sh`) have not been made. The limits of the earlier locality entries apply.
+
+## 2026-12-27: Phase I, GRPO With an Accuracy Reward [analysis/phase_i_accuracy_reward.json, evaluation/phase_i/, runs/grpo_accuracy/]
+
+- **Question (H3).** Does GRPO help more if each episode is rewarded by its accuracy gain rather than by the drop in loss?
+- **Method.** GRPO was trained again from the same warm-up adapter as in Phase C, with every setting unchanged except the reward (`configs/grpo_accuracy.yaml`, `scripts/run_phase_i.ps1`). Each valid episode was rewarded by its held-out accuracy minus the accuracy of the unedited target; an invalid episode received −1. The reward was clipped to [−1, 1]. The new option `reward` in `training/grpo.py` selects the reward; the default remains the loss reward. Seed 42, 60 steps. The editor was then tested on the 50 `clinc150_test` tasks with 4 episodes each and compared with the Phase C editors. Run on the PC.
+- **Training.** Training failed three times and finished on the fourth attempt; each attempt resumed from the last saved step. Over the 60 steps, the mean training reward was 0.42, 97.3% of the edits were valid, and the mean accuracy change was +0.46, the same as with the loss reward in Phase C (+0.46). Only 2 of the 120 groups had no spread in reward and were skipped, so the coarse accuracy reward did not stop learning. The test run failed once and resumed.
+- **Results.** ± is a 95% normal interval over the 50 tasks. Differences are paired bootstrap with Holm correction over the 5 comparisons.
+
+| Method | Valid edits | Accuracy change | Best episode per task, chosen on held-out data | Difference from accuracy-reward GRPO |
+|---|---|---|---|---|
+| GRPO, accuracy reward | 94.0% | +0.421 ± 0.037 | +0.513 ± 0.034 | reference |
+| GRPO, loss reward (Phase C) | 96.5% | +0.434 ± 0.038 | +0.515 ± 0.035 | +0.012 [−0.013, +0.038], Holm p 0.68 |
+| Warm-up (Phase C) | 96.0% | +0.414 ± 0.034 | +0.527 ± 0.034 | −0.007 [−0.043, +0.028], Holm p 0.71 |
+| GRPO, accuracy reward, best of 4 | 100.0% | +0.493 ± 0.037 | n/a | +0.072 [+0.047, +0.097], Holm p 0.001 |
+| GRPO, loss reward, best of 4 | 100.0% | +0.488 ± 0.036 | n/a | +0.067 [+0.043, +0.092], Holm p 0.001 |
+| Warm-up, best of 4 | 100.0% | +0.488 ± 0.035 | n/a | +0.067 [+0.025, +0.106], Holm p 0.006 |
+
+- **Reading.**
+  - **H3 is not supported.** The accuracy-reward editor does not differ significantly from the loss-reward editor or from the warm-up editor on single episodes. After selection by support score, the three editors differ by at most 0.005; these pairs were not tested.
+  - **The choice of reward does not explain the small effect of GRPO.** With either reward, GRPO ends close to the warm-up editor, which agrees with the Phase E and E2 entries.
+  - The accuracy-reward editor has a slightly lower share of valid edits (94.0% against 96.5%); this difference was not tested.
+- **Limits.** One seed and 60 steps. The best-of-4 editors were not compared with each other directly; their means differ by at most 0.005.
+
+## 2026-12-27: Phase H, the Gemma Editor's Edits at Half Size [analysis/phase_h_gemma_locality.json, evaluation/phase_h/gemma_grpo_down_proj_half*]
+
+- **Question (H6).** Does halving the editor's chosen edit reduce the harm on Gemma 3 1B as it did on Qwen3.5-0.8B, and is the Gemma editor then as local as LoRA?
+- **Method.** The same as the Qwen Phase H entry below, applied to the support-selected episodes of the Gemma GRPO editor (Phase C, seed 42) on the 50 `clinc150_test` tasks (`configs/locality_gemma.yaml`, `scripts/run_phase_h_gemma_mac.sh`). The half-size editor is the reference; the full-size editor and LoRA are the Phase D results on the same tasks. Run on the Mac.
+- **Replay check.** All 50 edits matched their saved loss and were valid. The comparison uses the 48 tasks shared by all methods, since the same 2 tasks as in the earlier Gemma locality entries are left out for LoRA. On these tasks the mean edit size fell from 0.18 to 0.09.
+- **Results.** ± is a 95% normal interval over the 48 tasks.
+
+| Method | On-task accuracy change | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks | Edit size |
+|---|---|---|---|---|---|
+| GRPO editor, edit halved | +0.308 ± 0.046 | +0.058 ± 0.034 | −0.034 ± 0.012 | +0.80 ± 0.41 | 0.09 |
+| GRPO editor, full edit | +0.407 ± 0.046 | +0.215 ± 0.087 | −0.075 ± 0.012 | +2.44 ± 0.82 | 0.18 |
+| LoRA, 26 layers | +0.548 ± 0.033 | −0.016 ± 0.008 | −0.045 ± 0.009 | −1.74 ± 0.31 | 0.007 |
+
+- **Paired differences, method minus the half-size editor.** Paired bootstrap with 10,000 resamples and Holm correction over the 6 comparisons (2 methods, 3 locality measures). Brackets give the 95% bootstrap interval. A positive value means more harm than the half-size editor, except for unrelated-task accuracy, where a negative value means more harm.
+
+| Method | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks |
+|---|---|---|---|
+| GRPO editor, full edit | +0.157 [+0.103, +0.221], Holm p 0.001 | −0.041 [−0.048, −0.035], Holm p 0.001 | +1.645 [+1.214, +2.140], Holm p 0.001 |
+| LoRA, 26 layers | −0.074 [−0.113, −0.043], Holm p 0.001 | −0.011 [−0.026, +0.005], Holm p 0.17 | −2.535 [−3.073, −2.040], Holm p 0.001 |
+
+- **Reading.**
+  - **Halving the edit reduces the harm on Gemma as well.** The half-size editor causes significantly less harm than the full-size editor on all three measures, by a factor of two to four, and keeps 76% of the on-task gain (+0.308 against +0.407).
+  - **On Gemma the half-size editor does not reach LoRA.** LoRA remains significantly more local on general-text loss and on unrelated-task loss, where it lowers the loss while the editor raises it. On unrelated-task accuracy the two do not differ significantly.
+  - **H6.** This differs from Qwen, where the half-size editor matched or exceeded LoRA. On Gemma, part of the locality gap to LoRA remains after the edit is halved, so the edit size explains the gap only in part on this target.
+- **Limits.** The on-task accuracy differences (for example against LoRA, +0.548) were not tested in pairs. Only one shrink factor was measured. The Gemma editor already chooses small factors (0.25 or 0.5), so halving makes its edits smaller than any factor it was trained to choose. The limits of the earlier locality entries apply.
 
 ## 2026-12-27: Phase H, the Editor's Edits at Half Size [analysis/phase_h_locality.json, evaluation/phase_h/clinc_grpo_down_proj_half*]
 
