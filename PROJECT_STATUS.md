@@ -171,7 +171,7 @@ Evaluation phases. Each editor gets 4 sessions per task. Logs are in `artifacts/
 | 12-27 | H Gemma | the same on Gemma | 48 | see §5 | done (second machine) | `phase_h_gemma_locality.json` |
 | 12-27 | I | accuracy-reward editor | 50 | .4212 against .4335, p .68 | done | `phase_i_accuracy_reward.json`, `phase_i.log` |
 | 12-27 | H2 Qwen | shrink 0.75 and 0.25 | 50 | see §5 | done | `phase_h2_shrinks*.json`, `phase_h2.log` |
-| 12-27 | H2 Gemma | shrink 0.75 and 0.25 on Gemma | n/a | none yet | **running** (started 18:50:07) | `artifacts/runs/phase_h2_gemma.log` |
+| 12-27 | H2 Gemma | shrink 0.75 and 0.25 on Gemma | 50 (48 against LoRA) | see §5.5 | done (18:50 to 20:25, no failures) | `phase_h2_gemma_shrinks*.json`, `phase_h2_gemma.log` |
 
 Count: 14 training entries and 19 evaluation phases, 33 entries in total, plus one smoke run (`artifacts/runs/phase_d_smoke/`).
 
@@ -278,16 +278,27 @@ Paired comparisons with LoRA layer 18 (Holm p):
 - **Shrink 0.5:** ties on general text (p .26) and unrelated accuracy (p .63), better on unrelated loss (p .003).
 - **Shrink 0.25:** better on all three, p .003.
 
-**Gemma target, 48 tasks** (`phase_d_gemma_locality.json`, `phase_h_gemma_locality.json`):
+**Gemma target, 48 tasks** (`phase_d_gemma_locality.json`, `phase_h_gemma_locality.json`, `phase_h2_gemma_shrinks_vs_lora.json`):
 
-| Method | ΔAcc | General loss | Unrelated acc | Unrelated loss |
-|---|---|---|---|---|
-| GRPO editor, full | .4074 | .2146 | −.0750 | 2.4423 |
-| GRPO editor, half | .3082 | .0577 | **−.0336** | .7968 |
-| Scripted, select | .4410 | .2516 | −.0733 | 1.1491 |
-| LoRA, all layers | **.5479** | **−.0162** | −.0447 | **−1.7380** |
+| Method | ΔAcc | General loss | Unrelated acc | Unrelated loss | Relative norm (50 tasks) |
+|---|---|---|---|---|---|
+| GRPO editor, full | .4074 | .2146 | −.0750 | 2.4423 | .18 |
+| Shrink 0.75 | .3811 | .1276 | −.0545 | 1.5820 | .13 |
+| Shrink 0.5 (half) | .3082 | .0577 | −.0336 | .7968 | .09 |
+| Shrink 0.25 | .1770 | .0162 | **−.0130** | .2139 | .04 |
+| Scripted, select | .4410 | .2516 | −.0733 | 1.1491 | |
+| LoRA, all layers | **.5479** | **−.0162** | −.0447 | **−1.7380** | |
 
-Compared with the half-size editor, LoRA is better on general text and unrelated loss (Holm p .0012). Unrelated accuracy is n.s. (p .1652).
+The relative norms come from `results/evaluation/phase_h/gemma_grpo_down_proj_*_summary.json` (50 tasks). The full-size value is the GRPO select value in `phase_c_gemma_editor.json`.
+
+Compared with the full edit (50 tasks, `phase_h2_gemma_shrinks.json`), every smaller size is less harmful on all three measures (Holm p .002).
+
+Compared with LoRA on all layers (Holm p):
+- **Full editor:** worse on all three measures, p .002.
+- **Shrink 0.75 and 0.5:** worse on general text and unrelated loss (p .002). Unrelated accuracy is n.s. (p .32).
+- **Shrink 0.25:** better on unrelated accuracy (+.032, p .002), but still worse on general text (+.032) and unrelated loss (+1.95), both p .002.
+
+No layer-18 LoRA was run on Gemma, so the Qwen and Gemma comparisons use different LoRA variants.
 
 ### 5.6 Seeds (mean ± sample std over seeds 42, 43, 44; 50 tasks; `phase_e_{qwen,gemma}_seed{42,43,44}.json`)
 
@@ -345,7 +356,10 @@ Seed locality (`phase_d_locality_seeds.json`, `phase_d_gemma_locality_seeds.json
 4. **The size rule was the key fix for transfer.** The old rule produced huge edits on Gemma (relative norm about 690) and a negative ΔAcc. The `down_proj` rule fixed this (§5.4). On Gemma the editor still trails ICL and LoRA by .11 to .13 (§5.2).
 5. **Longer training and the accuracy reward did not help.** 120 steps and the accuracy reward are both n.s. against the 60-step loss-reward editor (§5.4).
 6. **Out of domain, the gains are small.** On AG News every method is under .15. The new editors also lose validity on TREC and AG News (about 78% valid against 93% for the old editor) (§5.3).
-7. **Edit size trades accuracy against side effects in a smooth way.** Shrinking the editor's edits reduces harm faster than it reduces accuracy. At 0.5 size the editor ties LoRA layer 18 on general text and unrelated accuracy (§5.5).
+7. **Edit size trades accuracy against side effects in a smooth way, on both targets.**
+   - Shrinking the editor's edits reduces harm faster than it reduces accuracy. At 0.75 size the editor keeps 94 to 95% of its gain on both targets.
+   - On Qwen, at 0.5 size the editor ties LoRA layer 18 on general text and unrelated accuracy, and at 0.25 it is more local on all three measures.
+   - On Gemma, even at 0.25 the editor stays less local than LoRA on general text and unrelated loss (§5.5).
 8. **The two methods leave different side effects.**
    - On Qwen, LoRA hurts unrelated-task loss much more (2.4 to 3.7) but hurts general text less.
    - On Gemma, LoRA is more local than the full-size editor on all three measures. Against the half-size editor, unrelated accuracy is n.s. (§5.5).
@@ -363,7 +377,10 @@ Commits since then, all on branch `local-training-momin`:
 - `36f4902` 12-27: the `--shrink` option for locality, and the Phase H runners.
 - `16cd2de`, `48a2da6` 12-27: Phase H results for Qwen and Gemma.
 - `b35246e` 12-27: Phase I accuracy reward (new `reward` setting in `training/grpo.py`, `configs/grpo_accuracy.yaml`) and Phase H2.
-- Uncommitted: `scripts/run_phase_h2_gemma.ps1`.
+- Uncommitted:
+  - `scripts/run_phase_h2_gemma.ps1`;
+  - the Phase H2 Gemma results and their `results/history.md` entry;
+  - `PROJECT_STATUS.md`, `DEVIATIONS.md` and a `.gitignore` line for the proposal PDF.
 
 Code changes in this period:
 - `make_demos.py --factors`;
@@ -383,7 +400,7 @@ Bugs fixed earlier (git log):
 
 ## 8. Open issues and gaps
 
-- **Running:** Phase H2 on Gemma (shrink 0.75 and 0.25). No output yet. It will write `results/analysis/phase_h2_gemma_shrinks{,_vs_lora}.json`.
+- **Running:** nothing. Phase H2 on Gemma finished at 20:25 on 12-27.
 - **Missing documents:**
   - no report `.tex`;
   - `README.md` is empty (this breaks the project's nested-README rule);
@@ -395,7 +412,6 @@ Bugs fixed earlier (git log):
 - **No experiment tracker.** No wandb or tensorboard logs (searched `artifacts/`).
 - **Coverage gaps:**
   - the untrained editor was evaluated only on 20 tasks (Phase A), not on the 50-task sets;
-  - shrink results exist only for Qwen until H2 Gemma finishes;
   - there are only 3 seeds.
 - **Suspicious or notable numbers:**
   - The old-rule Gemma relative norms are 898 and 3.79 million (`phase_a_gemma.json`). These came from the broken rule and should not be reported.
@@ -403,7 +419,6 @@ Bugs fixed earlier (git log):
   - GRPO seed 43 has a KL max of .1657, about 4 times the other runs.
   - The GRPO importance ratio is always 1, so the clip never acts. This is by design (a single update per batch), but it should be stated in the report.
 - **TODOs from history:**
-  - log the H2 Gemma results;
   - update the plan's evidence table;
   - back up the adapters.
 
@@ -437,7 +452,7 @@ Bugs fixed earlier (git log):
    Three measures: the loss change on 64 general AG News texts, and the accuracy and loss change on 8 unrelated TREC tasks. Edits are rebuilt by replaying the saved code.
 
 10. **What do the shrink results show?**
-    Smaller edits lose accuracy slowly and lose side effects quickly. At 0.25 size the editor keeps .26 ΔAcc and is more local than LoRA layer 18 on all three measures.
+    Smaller edits lose accuracy slowly and side effects quickly. On Qwen, at 0.25 size the editor keeps .26 ΔAcc and is more local than LoRA layer 18 on all three measures. On Gemma, at 0.25 it keeps .17 and beats LoRA only on unrelated accuracy.
 
 11. **Why did the accuracy reward not help?**
     A likely reason (not tested): accuracy over 10 held-out examples per class is coarse and gives more ties within a group, while the loss reward is smoother. The difference was n.s. (p .68).
@@ -1505,6 +1520,14 @@ factors: [0.25, 0.5, 1.0, 2.0, 4.0]
 
 ```text
 ﻿2026-12-27 18:50:07  start gemma locality, GRPO editor shrunk by 0.75 (attempt 1 of 5)
+2026-12-27 19:38:44  done gemma locality, GRPO editor shrunk by 0.75
+2026-12-27 19:38:44  start gemma locality, GRPO editor shrunk by 0.25 (attempt 1 of 5)
+2026-12-27 20:25:04  done gemma locality, GRPO editor shrunk by 0.25
+2026-12-27 20:25:04  start gemma comparison against the full edit (attempt 1 of 5)
+2026-12-27 20:25:08  done gemma comparison against the full edit
+2026-12-27 20:25:08  start gemma comparison against LoRA (attempt 1 of 5)
+2026-12-27 20:25:11  done gemma comparison against LoRA
+2026-12-27 20:25:11  all phase H2 gemma runs finished
 ```
 
 `artifacts/runs/phase_i.log`

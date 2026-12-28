@@ -6,6 +6,8 @@ A dated record of every result, newest first. New results are added at the top a
 
 | Date | Stage | Editor | Tasks | Episodes | Valid edits | Accuracy change | Mean reward |
 |---|---|---|---|---|---|---|---|
+| 2026-12-27 | Phase H2, locality on Gemma 3 1B, edit × 0.25 | GRPO, `down_proj` scale, own 4 episodes, replayed, edit multiplied by 0.25 | 50 test | 50 | 100% | +0.17 | n/a |
+| 2026-12-27 | Phase H2, locality on Gemma 3 1B, edit × 0.75 | GRPO, `down_proj` scale, own 4 episodes, replayed, edit multiplied by 0.75 | 50 test | 50 | 100% | +0.38 | n/a |
 | 2026-12-27 | Phase H2, locality on CLINC150, edit × 0.25 | GRPO, `down_proj` scale, own 4 episodes, replayed, edit multiplied by 0.25 | 50 test | 50 | 100% | +0.26 | n/a |
 | 2026-12-27 | Phase H2, locality on CLINC150, edit × 0.75 | GRPO, `down_proj` scale, own 4 episodes, replayed, edit multiplied by 0.75 | 50 test | 50 | 100% | +0.46 | n/a |
 | 2026-12-27 | Phase I, CLINC150 | GRPO, `down_proj` scale, accuracy reward | 50 test | 200 | 94.0% | +0.42 | n/a |
@@ -77,6 +79,58 @@ A dated record of every result, newest first. New results are added at the top a
 | 2026-12-05 | Untrained editor baseline | Untrained | 1 meta-train | 8 | 0% | 0 | n/a |
 
 Accuracy change is the accuracy of the edited target on the held-out examples minus the accuracy of the unedited target, on a scale from 0 to 1.
+
+## 2026-12-27: Phase H2, the Gemma Editor's Edits at Several Sizes [analysis/phase_h2_gemma_shrinks.json, analysis/phase_h2_gemma_shrinks_vs_lora.json, evaluation/phase_h/gemma_grpo_down_proj_shrink*]
+
+- **Question (H6).** Does the size trade-off found on Qwen3.5-0.8B hold on Gemma 3 1B, and at which size is the Gemma editor as local as LoRA?
+- **Method.**
+  - The same as the Qwen Phase H2 entry. The replayed edits of the Gemma GRPO editor (Phase C, seed 42) were multiplied by 0.75 and by 0.25 (`configs/locality_gemma.yaml`, `scripts/run_phase_h2_gemma.ps1`).
+  - These two runs were combined with the full-size edits (Phase D) and the half-size edits (Phase H) on the 50 `clinc150_test` tasks.
+  - Two comparisons were made. The first uses the full-size edit as the reference, on all 50 tasks. The second uses LoRA on all 26 layers as the reference, on the 48 tasks shared with LoRA (the same 2 tasks as in the earlier Gemma locality entries are left out).
+  - Run on the PC. No step failed.
+- **Replay check.** All 100 new edits matched their saved loss and were valid. The mean edit size was 0.13 at 0.75 and 0.04 at 0.25, against 0.18 for the full edit.
+- **Results.** ± is a 95% normal interval over the 50 tasks.
+
+| Method | Edit size | On-task accuracy change | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks |
+|---|---|---|---|---|---|
+| Full edit | 0.18 | +0.402 ± 0.045 | +0.215 ± 0.083 | −0.077 ± 0.012 | +2.53 ± 0.81 |
+| Edit × 0.75 | 0.13 | +0.378 ± 0.041 | +0.126 ± 0.058 | −0.056 ± 0.012 | +1.62 ± 0.62 |
+| Edit × 0.5 | 0.09 | +0.307 ± 0.045 | +0.056 ± 0.033 | −0.034 ± 0.011 | +0.80 ± 0.39 |
+| Edit × 0.25 | 0.04 | +0.174 ± 0.041 | +0.015 ± 0.014 | −0.012 ± 0.007 | +0.21 ± 0.18 |
+
+On the 48 tasks shared with LoRA, LoRA on all 26 layers gave +0.548 ± 0.033, −0.016 ± 0.008, −0.045 ± 0.009 and −1.74 ± 0.31, in the same column order.
+
+- **Paired differences, method minus the full-size edit.**
+  - Paired bootstrap with 10,000 resamples and Holm correction over the 9 comparisons (3 sizes, 3 locality measures). Brackets give the 95% bootstrap interval.
+  - A negative value for the two loss measures and a positive value for unrelated-task accuracy mean less harm than the full-size edit.
+
+| Method | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks |
+|---|---|---|---|
+| Edit × 0.75 | −0.089 [−0.121, −0.061], Holm p 0.002 | +0.021 [+0.017, +0.025], Holm p 0.002 | −0.911 [−1.140, −0.699], Holm p 0.002 |
+| Edit × 0.5 | −0.159 [−0.221, −0.106], Holm p 0.002 | +0.043 [+0.036, +0.051], Holm p 0.002 | −1.734 [−2.256, −1.287], Holm p 0.002 |
+| Edit × 0.25 | −0.200 [−0.283, −0.131], Holm p 0.002 | +0.064 [+0.054, +0.075], Holm p 0.002 | −2.322 [−3.111, −1.642], Holm p 0.002 |
+
+- **Paired differences, method minus LoRA on all 26 layers, 48 tasks.** Holm correction over the 12 comparisons (4 methods, 3 locality measures). A positive value for the two loss measures and a negative value for unrelated-task accuracy mean more harm than LoRA.
+
+| Method | Loss change, general text | Accuracy change, unrelated tasks | Loss change, unrelated tasks |
+|---|---|---|---|
+| Full edit | +0.231 [+0.154, +0.325], Holm p 0.002 | −0.030 [−0.045, −0.015], Holm p 0.002 | +4.180 [+3.361, +5.107], Holm p 0.002 |
+| Edit × 0.75 | +0.144 [+0.090, +0.209], Holm p 0.002 | −0.010 [−0.026, +0.005], Holm p 0.32 | +3.320 [+2.641, +4.087], Holm p 0.002 |
+| Edit × 0.5 | +0.074 [+0.043, +0.110], Holm p 0.002 | +0.011 [−0.005, +0.026], Holm p 0.32 | +2.535 [+2.039, +3.067], Holm p 0.002 |
+| Edit × 0.25 | +0.032 [+0.017, +0.050], Holm p 0.002 | +0.032 [+0.020, +0.043], Holm p 0.002 | +1.952 [+1.600, +2.292], Holm p 0.002 |
+
+- **Reading.**
+  - **The trade-off holds on Gemma.** Every smaller size causes significantly less harm than the full-size edit on all three measures. The on-task gain falls from +0.402 to +0.378, +0.307 and +0.174.
+  - **Factor 0.75 is again the cheapest reduction.** It keeps 94% of the gain and removes about a third of the harm on each measure. The gain falls faster at small sizes than on Qwen: at 0.25 it keeps 43% of the gain, against 54% on Qwen.
+  - **Against LoRA, Gemma differs from Qwen.**
+    - At every size, LoRA causes less harm on general text and on unrelated-task loss. On Gemma, LoRA lowers the unrelated-task loss (−1.74), while every editor size raises it.
+    - On unrelated-task accuracy, the editor is worse than LoRA at full size, level at 0.75 and 0.5, and better at 0.25.
+    - On Qwen, by contrast, the editor at 0.25 was more local than LoRA on layer 18 on all three measures.
+  - **H6.** On Gemma, shrinking makes the editor's edits much more local, but it does not make them as local as LoRA on two of the three measures. LoRA also has the larger on-task gain (+0.548 against +0.174 at 0.25).
+- **Limits.**
+  - The on-task accuracy differences were not tested in pairs.
+  - The Gemma comparison uses LoRA on all 26 layers, because no layer-18 LoRA was run on Gemma. The Qwen comparison used layer-18 LoRA, so the two targets are not compared against the same LoRA variant.
+  - The limits of the earlier locality entries apply.
 
 ## 2026-12-27: Phase H2, the Editor's Edits at Several Sizes [analysis/phase_h2_shrinks.json, analysis/phase_h2_shrinks_vs_lora.json, evaluation/phase_h/clinc_grpo_down_proj_shrink*]
 
